@@ -167,8 +167,20 @@ export function createMatchCoordinator(deps: {
         setTimeout(() => {
           hostFailoverTimersByCode.delete(roomCode);
           if (isShutDown) return;
-          void deps.roomManager.transferActingHostAfterTimeout(roomCode);
-        }, remainingFailoverMs),
+          void deps.roomManager.transferActingHostAfterTimeout(roomCode).then((res) => {
+            if (isShutDown || res.transferred) return;
+            const latest = deps.roomManager.getSnapshotRecord(roomCode);
+            if (
+              latest &&
+              latest.roomState.status !== 'FINISHED' &&
+              latest.roomState.hostDisconnectedAt !== null &&
+              latest.roomState.actingHostUserId === latest.roomState.ownerUserId &&
+              Date.parse(latest.roomState.hostDisconnectedAt) + hostFailoverDelayMs > getNowMs()
+            ) {
+              scheduleRoomRuntime(roomCode);
+            }
+          });
+        }, remainingFailoverMs + 5),
       );
     }
 
@@ -205,10 +217,24 @@ export function createMatchCoordinator(deps: {
     }
 
     if (snap.phaseDeadlineAt) {
-      const remainingMs = Math.max(5, Date.parse(snap.phaseDeadlineAt) - getNowMs());
+      const remainingMs = Math.max(10, Date.parse(snap.phaseDeadlineAt) - getNowMs() + 5);
       handles.timeoutTimer = setTimeout(() => {
         if (isShutDown) return;
-        void deps.roomManager.handlePhaseTimeout(roomCode, { rng });
+        if (roomTimersByCode.get(roomCode) !== handles) return;
+        void deps.roomManager.handlePhaseTimeout(roomCode, { rng }).then((res) => {
+          if (isShutDown || res.handled || roomTimersByCode.get(roomCode) !== handles) return;
+          const latest = deps.roomManager.getSnapshotRecord(roomCode);
+          if (
+            latest &&
+            latest.roomState.status === 'IN_GAME' &&
+            !latest.roomState.isTimerPaused &&
+            latest.phaseDeadlineAt &&
+            latest.masterGameState &&
+            getPendingPrompt(latest.masterGameState) !== null
+          ) {
+            scheduleRoomRuntime(roomCode);
+          }
+        });
       }, remainingMs);
     }
   };

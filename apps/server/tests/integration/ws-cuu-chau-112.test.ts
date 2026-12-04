@@ -86,9 +86,10 @@ async function openWsClient(wsUrl: string): Promise<WsClientHandle> {
         const [hit] = buffered.splice(idx, 1);
         return Promise.resolve(hit!);
       }
+      const callerLine = (new Error().stack ?? '').split('\n')[2]?.trim() ?? 'unknown';
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
-          reject(new Error(`Hết thời gian chờ WebSocket (${timeoutMs}ms).`));
+          reject(new Error(`Hết thời gian chờ WebSocket (${timeoutMs}ms) tại [${callerLine}], buffered=${buffered.length}.`));
         }, timeoutMs);
         waiters.push({ predicate, resolve, reject, timer });
       });
