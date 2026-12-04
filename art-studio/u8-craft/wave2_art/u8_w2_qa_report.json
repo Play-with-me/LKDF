@@ -1,0 +1,296 @@
+{
+  "ok": true,
+  "w2_cards_count": 14,
+  "w2_cards_min_rgbMean": 0.335,
+  "w2_cards_max_rgbMean": 0.4227,
+  "w2_cards_min_hsvValMean": 0.3888,
+  "w2_redrawn_heroes_brightHalo_pct": {
+    "ha_tuyet_nghi": 0.27,
+    "mo_dung_tuyet": 2.92
+  },
+  "lobby_backdrop": {
+    "rgbMean": 0.253,
+    "centerVistaMean_420_940": 0.3359,
+    "upperArchVistaMean_160_520": 0.4599
+  },
+  "hero_bgs_count": 25,
+  "hero_bgs_min_hsvVal": 0.19,
+  "hero_bgs_max_hsvVal": 0.235,
+  "cards_detail": [
+    {
+      "card": "card_pha_giap_tram.png",
+      "rgbMean": 0.3394,
+      "hsvValMean": 0.4662,
+      "topLeftMean": 0.5228,
+      "src": "split_pha_giap_tram.png"
+    },
+    {
+      "card": "card_ta_dao_sat_nhan.png",
+      "rgbMean": 0.335,
+      "hsvValMean": 0.4902,
+      "topLeftMean": 0.2751,
+      "src": "split_ta_dao_sat_nhan.png"
+    },
+    {
+      "card": "card_van_tien_te_phat.png",
+      "rgbMean": 0.3513,
+      "hsvValMean": 0.5289,
+      "topLeftMean": 0.3233,
+      "src": "split_van_tien_te_phat.png"
+    },
+    {
+      "card": "card_quyet_dau.png",
+      "rgbMean": 0.335,
+      "hsvValMean": 0.4463,
+      "topLeftMean": 0.2801,
+      "src": "split_quyet_dau.png"
+    },
+    {
+      "card": "card_tuyet_anh.png",
+      "rgbMean": 0.412,
+      "hsvValMean": 0.4457,
+      "topLeftMean": 0.1952,
+      "src": "split_tuyet_anh.png"
+    },
+    {
+      "card": "card_dich_lo.png",
+      "rgbMean": 0.4196,
+      "hsvValMean": 0.5108,
+      "topLeftMean": 0.5686,
+      "src": "split_dich_lo.png"
+    },
+    {
+      "card": "card_trao_hoang_phi_dien.png",
+      "rgbMean": 0.412,
+      "hsvValMean": 0.6836,
+      "topLeftMean": 0.5132,
+      "src": "split_trao_hoang_phi_dien.png"
+    },
+    {
+      "card": "card_xich_tho.png",
+      "rgbMean": 0.335,
+      "hsvValMean": 0.4745,
+      "topLeftMean": 0.2813,
+      "src": "split_xich_tho.png"
+    },
+    {
+      "card": "card_dai_uyen.png",
+      "rgbMean": 0.412,
+      "hsvValMean": 0.6414,
+      "topLeftMean": 0.7692,
+      "src": "split_dai_uyen.png"
+    },
+    {
+      "card": "card_tu_tinh.png",
+      "rgbMean": 0.3496,
+      "hsvValMean": 0.3888,
+      "topLeftMean": 0.3442,
+      "src": "split_tu_tinh.png"
+    },
+    {
+      "card": "card_lac_bat_tu_thuc.png",
+      "rgbMean": 0.412,
+      "hsvValMean": 0.5409,
+      "topLeftMean": 0.669,
+      "src": "split_lac_bat_tu_thuc.png"
+    },
+    {
+      "card": "card_kinh_loi_chan.png",
+      "rgbMean": 0.4227,
+      "hsvValMean": 0.4977,
+      "topLeftMean": 0.6914,
+      "src": "split_kinh_loi_chan.png"
+    },
+    {
+      "card": "card_ngu_coc_phong_dang.png",
+      "rgbMean": 0.4222,
+      "hsvValMean": 0.5468,
+      "topLeftMean": 0.7225,
+      "src": "split_ngu_coc_phong_dang.png"
+    },
+    {
+      "card": "card_vo_giai_kha_kich.png",
+      "rgbMean": 0.412,
+      "hsvValMean": 0.5186,
+      "topLeftMean": 0.4983,
+      "src": "split_vo_giai_kha_kich.png"
+    }
+  ],
+  "hero_bgs_detail": [
+    {
+      "hero": "lam_thanh_vu",
+      "faction": "thanh_van",
+      "plate": "plate_2_waterfall",
+      "bg_hsvVal": 0.225,
+      "bg_rgbMean": 0.2083
+    },
+    {
+      "hero": "trieu_thien_hanh",
+      "faction": "thanh_van",
+      "plate": "plate_1_bamboo",
+      "bg_hsvVal": 0.21,
+      "bg_rgbMean": 0.1931
+    },
+    {
+      "hero": "loi_chan_son",
+      "faction": "thanh_van",
+      "plate": "plate_2_waterfall",
+      "bg_hsvVal": 0.195,
+      "bg_rgbMean": 0.1813
+    },
+    {
+      "hero": "tham_tinh_ha",
+      "faction": "thanh_van",
+      "plate": "u5_thanh_van",
+      "bg_hsvVal": 0.215,
+      "bg_rgbMean": 0.1998
+    },
+    {
+      "hero": "bach_ngoc_thanh",
+      "faction": "thanh_van",
+      "plate": "plate_2_waterfall",
+      "bg_hsvVal": 0.235,
+      "bg_rgbMean": 0.2179
+    },
+    {
+      "hero": "khuong_vo_ta",
+      "faction": "thanh_van",
+      "plate": "plate_1_bamboo",
+      "bg_hsvVal": 0.205,
+      "bg_rgbMean": 0.1888
+    },
+    {
+      "hero": "to_mong_dao",
+      "faction": "thanh_van",
+      "plate": "u5_thanh_van",
+      "bg_hsvVal": 0.225,
+      "bg_rgbMean": 0.2114
+    },
+    {
+      "hero": "han_thiet_phong",
+      "faction": "huyen_thiet",
+      "plate": "plate_3_fortress",
+      "bg_hsvVal": 0.21,
+      "bg_rgbMean": 0.1871
+    },
+    {
+      "hero": "co_huyen_co",
+      "faction": "huyen_thiet",
+      "plate": "plate_4_courtyard",
+      "bg_hsvVal": 0.19,
+      "bg_rgbMean": 0.1594
+    },
+    {
+      "hero": "nghiem_cuong",
+      "faction": "huyen_thiet",
+      "plate": "u5_huyen_thiet",
+      "bg_hsvVal": 0.2,
+      "bg_rgbMean": 0.181
+    },
+    {
+      "hero": "truong_huy_dieu",
+      "faction": "huyen_thiet",
+      "plate": "plate_3_fortress",
+      "bg_hsvVal": 0.205,
+      "bg_rgbMean": 0.1789
+    },
+    {
+      "hero": "thach_pha_thien",
+      "faction": "huyen_thiet",
+      "plate": "u5_huyen_thiet",
+      "bg_hsvVal": 0.195,
+      "bg_rgbMean": 0.1787
+    },
+    {
+      "hero": "ly_tri_vi",
+      "faction": "huyen_thiet",
+      "plate": "plate_4_courtyard",
+      "bg_hsvVal": 0.22,
+      "bg_rgbMean": 0.1867
+    },
+    {
+      "hero": "thuy_u_linh",
+      "faction": "huyen_thiet",
+      "plate": "plate_2_waterfall",
+      "bg_hsvVal": 0.225,
+      "bg_rgbMean": 0.2008
+    },
+    {
+      "hero": "viem_liet_vuong",
+      "faction": "xich_diem",
+      "plate": "plate_5_pavilion",
+      "bg_hsvVal": 0.225,
+      "bg_rgbMean": 0.1807
+    },
+    {
+      "hero": "cam_da_sat",
+      "faction": "xich_diem",
+      "plate": "plate_5_pavilion",
+      "bg_hsvVal": 0.195,
+      "bg_rgbMean": 0.1609
+    },
+    {
+      "hero": "luc_tram_an",
+      "faction": "xich_diem",
+      "plate": "plate_1_bamboo",
+      "bg_hsvVal": 0.21,
+      "bg_rgbMean": 0.1671
+    },
+    {
+      "hero": "hoang_bat_dich",
+      "faction": "xich_diem",
+      "plate": "u5_xich_diem",
+      "bg_hsvVal": 0.2146,
+      "bg_rgbMean": 0.1663
+    },
+    {
+      "hero": "tieu_viem_lang",
+      "faction": "xich_diem",
+      "plate": "u5_xich_diem",
+      "bg_hsvVal": 0.2245,
+      "bg_rgbMean": 0.176
+    },
+    {
+      "hero": "ha_tuyet_nghi",
+      "faction": "xich_diem",
+      "plate": "plate_5_pavilion",
+      "bg_hsvVal": 0.22,
+      "bg_rgbMean": 0.178
+    },
+    {
+      "hero": "mo_dung_tuyet",
+      "faction": "xich_diem",
+      "plate": "plate_4_courtyard",
+      "bg_hsvVal": 0.215,
+      "bg_rgbMean": 0.1903
+    },
+    {
+      "hero": "bach_cam_y",
+      "faction": "xich_diem",
+      "plate": "plate_2_waterfall",
+      "bg_hsvVal": 0.225,
+      "bg_rgbMean": 0.1824
+    },
+    {
+      "hero": "duoc_vo_uu",
+      "faction": "u_minh",
+      "plate": "plate_1_bamboo",
+      "bg_hsvVal": 0.21,
+      "bg_rgbMean": 0.2064
+    },
+    {
+      "hero": "tham_mac_ngon",
+      "faction": "u_minh",
+      "plate": "u5_u_minh",
+      "bg_hsvVal": 0.195,
+      "bg_rgbMean": 0.1853
+    },
+    {
+      "hero": "da_vo_ngan",
+      "faction": "u_minh",
+      "plate": "plate_6_moonlight",
+      "bg_hsvVal": 0.215,
+      "bg_rgbMean": 0.1991
+    }
+  ]
+}

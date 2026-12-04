@@ -14,11 +14,11 @@ Shader "CuuChau/SilkRibbonGlow"
         _ColorMask ("Color Mask", Float) = 15
         [Toggle(UNITY_UI_ALPHACLIP)] _UseUIAlphaClip ("Use Alpha Clip", Float) = 0
 
-        _FlowSpeed ("Flow Speed", Float) = 1.6
-        _GlowIntensity ("Glow Intensity", Range(0.5, 4.0)) = 1.45
-        _CoreColor ("Gold Core", Color) = (0.98, 0.84, 0.42, 1)
-        _EdgeColor ("Crimson Silk", Color) = (0.82, 0.14, 0.12, 1)
-        _PulseFreq ("Pulse Freq", Float) = 3.0
+        _FlowSpeed ("Flow Speed", Float) = 1.35
+        _GlowIntensity ("Glow Intensity", Range(0.5, 4.0)) = 0.85
+        _CoreColor ("Gold Core", Color) = (0.875, 0.714, 0.392, 1)
+        _EdgeColor ("Crimson Silk", Color) = (0.784, 0.243, 0.216, 1)
+        _PulseFreq ("Pulse Freq", Float) = 2.4
         [Toggle] _ReducedMotion ("Reduced Motion", Float) = 0
     }
 
@@ -165,9 +165,9 @@ Shader "CuuChau/SilkRibbonGlow"
                 float silkWeave = valueNoise(float2(flowCoord * 9.0, IN.texcoord.y * 5.0));
                 float pulse = (1.0 - 0.12 * motionScale) + (0.12 * sin(_Time.y * _PulseFreq)) * motionScale;
 
-                float coreMix = saturate(coreProfile * 0.85 + flowWave * coreProfile * 0.35);
+                float coreMix = saturate(coreProfile * 0.82 + flowWave * coreProfile * 0.28);
                 float3 ribbonRgb = lerp(_EdgeColor.rgb, _CoreColor.rgb, coreMix);
-                float glowBoost = _GlowIntensity * pulse * (0.72 + 0.32 * flowWave + 0.16 * silkWeave);
+                float glowBoost = _GlowIntensity * pulse * (0.96 + 0.22 * flowWave + 0.12 * silkWeave);
 
                 half4 color;
                 color.rgb = ribbonRgb * glowBoost * texCol.rgb * IN.color.rgb;
