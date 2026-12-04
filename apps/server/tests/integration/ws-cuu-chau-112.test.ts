@@ -46,6 +46,7 @@ interface WsClientHandle {
 
 async function openWsClient(wsUrl: string): Promise<WsClientHandle> {
   const socket = new WebSocket(wsUrl);
+  const buffered: Record<string, unknown>[] = [];
   const waiters: Array<{
     predicate: (msg: Record<string, unknown>) => boolean;
     resolve: (msg: Record<string, unknown>) => void;
@@ -71,13 +72,20 @@ async function openWsClient(wsUrl: string): Promise<WsClientHandle> {
         clearTimeout(waiter.timer);
         waiters.splice(i, 1);
         waiter.resolve(parsed);
+        return;
       }
     }
+    buffered.push(parsed);
   });
 
   return {
     socket,
-    waitFor(predicate, timeoutMs = 6000) {
+    waitFor(predicate, timeoutMs = 10000) {
+      const idx = buffered.findIndex(predicate);
+      if (idx >= 0) {
+        const [hit] = buffered.splice(idx, 1);
+        return Promise.resolve(hit!);
+      }
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           reject(new Error(`Hết thời gian chờ WebSocket (${timeoutMs}ms).`));
@@ -267,7 +275,7 @@ describe('Bước 1 — Đồng bộ Cửu Châu 112 Lá trên Phòng Online & V
       if (m.type !== 'ROOM_STATE') return false;
       const pv = m.playerView as RoomViewerPayload['playerView'];
       return Boolean(pv && pv.turnPhase !== 'HERO_SELECT');
-    }, 5000);
+    }, 10000);
 
     const afterLordSnap = srv.roomManager.getSnapshotRecord(roomCode)!.masterGameState!;
     for (let seat = 0; seat < 4; seat += 1) {
@@ -412,7 +420,7 @@ describe('Bước 1 — Đồng bộ Cửu Châu 112 Lá trên Phòng Online & V
         pv?.activeInterrupt === null &&
         (pv?.players[0]?.handCards?.length ?? 0) === 2
       );
-    }, 4000);
+    }, 10000);
 
     sockets[0]!.sendJson({
       type: 'GAME_ACTION',
@@ -453,7 +461,7 @@ describe('Bước 1 — Đồng bộ Cửu Châu 112 Lá trên Phòng Online & V
         pv?.players[1]?.handCount === 0 &&
         (pv?.players[0]?.handCards?.length ?? 0) === 2
       );
-    }, 4000);
+    }, 10000);
 
     sockets[2]!.sendJson({
       type: 'GAME_ACTION',

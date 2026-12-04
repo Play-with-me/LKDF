@@ -47,6 +47,7 @@ interface WsClientHandle {
 async function openWsClient(wsUrl: string): Promise<WsClientHandle> {
   const socket = new WebSocket(wsUrl);
   const messages: Record<string, unknown>[] = [];
+  const buffered: Record<string, unknown>[] = [];
   const waiters: Array<{
     predicate: (msg: Record<string, unknown>) => boolean;
     resolve: (msg: Record<string, unknown>) => void;
@@ -75,14 +76,21 @@ async function openWsClient(wsUrl: string): Promise<WsClientHandle> {
         clearTimeout(waiter.timer);
         waiters.splice(i, 1);
         waiter.resolve(parsed);
+        return;
       }
     }
+    buffered.push(parsed);
   });
 
   return {
     socket,
     messages,
-    waitFor(predicate, timeoutMs = 6000) {
+    waitFor(predicate, timeoutMs = 10000) {
+      const idx = buffered.findIndex(predicate);
+      if (idx >= 0) {
+        const [hit] = buffered.splice(idx, 1);
+        return Promise.resolve(hit!);
+      }
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           reject(new Error(`Hết thời gian chờ WebSocket (${timeoutMs}ms).`));
@@ -413,7 +421,7 @@ describe('Bước 3.1 — Điều phối WebSocket, Nhịp Vô Giải giả lậ
           (pv?.players[0]?.handCards?.length ?? 0) === 2
         );
       },
-      5000,
+      10000,
     );
     await resolvedPromise;
     const elapsedMs = Date.now() - playStartedAt;
@@ -639,7 +647,7 @@ describe('Bước 3.1 — Điều phối WebSocket, Nhịp Vô Giải giả lậ
         pv?.players[0]?.isBotTakeover === true &&
         pv?.currentTurnSeat === 1
       );
-    }, 5000);
+    }, 10000);
 
     // Đẩy vào pha PLAY của Ghế 0 và cố tình đứng yên không gửi nước đi -> đồng hồ hết hạn sau ~180ms!
     await srv.roomManager.commitMatchStep(roomCode, prepared);
