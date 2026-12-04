@@ -12,15 +12,15 @@ namespace CuuChau.Arena
 {
     /// <summary>
     /// Điều phối bố cục bàn đấu hình móng ngựa Responsive cho 4 đến 8 người chơi
-    /// (tương thích 1920x1080 và 1280x720, chừa đáy 240px cho quạt bài và vùng trung tâm cho Bàn Rút/Bỏ).
-    /// Ghế của tôi (ViewerSeatIndex) neo gọn ở Góc Dưới-Trái, 3-7 đối thủ rải đều vòng cung trên & 2 bên.
+    /// (tương thích 1920x1080, 1280x720 và 960x600: không đụng thanh đầu trang, cụm 3 ấn đồng góc trên-phải,
+    /// thanh dây cháy trung tâm lẫn cụm nút hành động góc dưới-phải).
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ArenaTableController : MonoBehaviour
     {
-        private static readonly Vector2 ViewerSeatAnchor = new(0.128f, 0.132f);
-        private static readonly Vector2 ViewerSeatSize = new(396f, 206f);
-        private static readonly Vector2 OpponentSeatSize = new(378f, 198f);
+        private static readonly Vector2 ViewerSeatAnchor = new(0.125f, 0.126f);
+        private static readonly Vector2 ViewerSeatSize = new(392f, 202f);
+        private static readonly Vector2 OpponentSeatSize = new(368f, 188f);
 
         private readonly List<SeatPlaqueView> _seatViews = new();
         private readonly Dictionary<int, SeatPlaqueView> _seatByIndex = new();
@@ -73,6 +73,19 @@ namespace CuuChau.Arena
             _viewerSeatIndex = Mathf.Clamp(state.ViewerSeatIndex, 0, totalPlayers - 1);
             _currentTurnSeat = state.CurrentTurnSeat;
 
+            int aliveCount = 0;
+            int unrevealedAliveCount = 0;
+            for (int i = 0; i < totalPlayers; i++)
+            {
+                PublicPlayerViewDto p = state.Players[i];
+                if (p == null || !p.Alive) continue;
+                aliveCount++;
+                if (!p.IsIdentityRevealed && !string.Equals(p.Identity, "LORD", StringComparison.OrdinalIgnoreCase))
+                {
+                    unrevealedAliveCount++;
+                }
+            }
+
             EnsureSeatPool(totalPlayers);
             _seatByIndex.Clear();
 
@@ -87,6 +100,7 @@ namespace CuuChau.Arena
 
                 PublicPlayerViewDto player = state.Players[i];
                 view.gameObject.SetActive(true);
+                view.SetTableContext(totalPlayers, aliveCount, unrevealedAliveCount);
 
                 int relIndex = (player.SeatIndex - _viewerSeatIndex + totalPlayers) % totalPlayers;
                 PositionSeatView(view, relIndex, totalPlayers);
@@ -113,6 +127,9 @@ namespace CuuChau.Arena
             _seatByIndex.Clear();
 
             var demoRoster = BuildDemoRoster();
+            int aliveCount = clampedTotal;
+            int unrevealedAlive = Mathf.Max(0, clampedTotal - 1);
+
             for (int i = 0; i < _seatViews.Count; i++)
             {
                 SeatPlaqueView view = _seatViews[i];
@@ -123,6 +140,7 @@ namespace CuuChau.Arena
                 }
 
                 view.gameObject.SetActive(true);
+                view.SetTableContext(clampedTotal, aliveCount, unrevealedAlive);
                 PositionSeatView(view, i, clampedTotal);
 
                 DemoSeatSpec spec = demoRoster[i % demoRoster.Length];
@@ -180,6 +198,7 @@ namespace CuuChau.Arena
 
         /// <summary>
         /// Trả về neo chuẩn hóa (0..1 trong khung bàn đấu) theo vị trí tương đối so với Viewer (relIndex = 0 là Tôi ở Góc Dưới-Trái).
+        /// Đảm bảo khoảng thở sạch trên chồng bài trung tâm, dưới thanh đầu trang và trên ActionDock ở cả 960x600.
         /// </summary>
         public Vector2 GetHorseshoeAnchor(int relIndex, int totalPlayers)
         {
@@ -190,78 +209,63 @@ namespace CuuChau.Arena
 
             switch (opponentCount)
             {
-                case 3:
+                case 3: // 4P
                     return oppIdx switch
                     {
-                        0 => new Vector2(0.145f, 0.540f),
-                        1 => new Vector2(0.500f, 0.855f),
-                        _ => new Vector2(0.855f, 0.540f),
+                        0 => new Vector2(0.140f, 0.525f),
+                        1 => new Vector2(0.500f, 0.848f),
+                        _ => new Vector2(0.860f, 0.525f),
                     };
-                case 4:
+                case 4: // 5P
                     return oppIdx switch
                     {
-                        0 => new Vector2(0.135f, 0.500f),
-                        1 => new Vector2(0.340f, 0.825f),
-                        2 => new Vector2(0.660f, 0.825f),
-                        _ => new Vector2(0.865f, 0.500f),
+                        0 => new Vector2(0.132f, 0.490f),
+                        1 => new Vector2(0.345f, 0.832f),
+                        2 => new Vector2(0.655f, 0.832f),
+                        _ => new Vector2(0.868f, 0.490f),
                     };
-                case 5:
+                case 5: // 6P
                     return oppIdx switch
                     {
-                        0 => new Vector2(0.125f, 0.555f),
-                        1 => new Vector2(0.275f, 0.822f),
-                        2 => new Vector2(0.500f, 0.865f),
-                        3 => new Vector2(0.725f, 0.822f),
-                        _ => new Vector2(0.875f, 0.555f),
+                        0 => new Vector2(0.122f, 0.520f),
+                        1 => new Vector2(0.285f, 0.828f),
+                        2 => new Vector2(0.500f, 0.852f),
+                        3 => new Vector2(0.715f, 0.828f),
+                        _ => new Vector2(0.878f, 0.520f),
                     };
-                case 6:
+                case 6: // 7P
                     return oppIdx switch
                     {
-                        0 => new Vector2(0.115f, 0.455f),
-                        1 => new Vector2(0.195f, 0.745f),
-                        2 => new Vector2(0.395f, 0.855f),
-                        3 => new Vector2(0.605f, 0.855f),
-                        4 => new Vector2(0.805f, 0.745f),
-                        _ => new Vector2(0.885f, 0.455f),
+                        0 => new Vector2(0.115f, 0.430f),
+                        1 => new Vector2(0.178f, 0.715f),
+                        2 => new Vector2(0.388f, 0.848f),
+                        3 => new Vector2(0.612f, 0.848f),
+                        4 => new Vector2(0.822f, 0.715f),
+                        _ => new Vector2(0.885f, 0.430f),
                     };
-                default: // 7 opponents (8-player table)
+                default: // 7 opponents (8P table — zero seat/HUD/dock collisions at 960x600..1080p)
                     return oppIdx switch
                     {
-                        0 => new Vector2(0.110f, 0.425f),
-                        1 => new Vector2(0.140f, 0.675f),
-                        2 => new Vector2(0.310f, 0.822f),
-                        3 => new Vector2(0.500f, 0.862f),
-                        4 => new Vector2(0.690f, 0.822f),
-                        5 => new Vector2(0.860f, 0.675f),
-                        _ => new Vector2(0.890f, 0.425f),
+                        0 => new Vector2(0.112f, 0.395f),
+                        1 => new Vector2(0.128f, 0.655f),
+                        2 => new Vector2(0.305f, 0.835f),
+                        3 => new Vector2(0.500f, 0.852f),
+                        4 => new Vector2(0.695f, 0.835f),
+                        5 => new Vector2(0.872f, 0.655f),
+                        _ => new Vector2(0.888f, 0.395f),
                     };
             }
         }
 
         private void Update()
         {
-            if (!_initialized || _reducedMotion) return;
+            if (!_initialized) return;
 
-            Vector2 pointerNormalized = Vector2.zero;
-#if ENABLE_INPUT_SYSTEM
-            if (Mouse.current != null)
-            {
-                Vector2 screenPos = Mouse.current.position.ReadValue();
-                float w = Mathf.Max(1f, Screen.width);
-                float h = Mathf.Max(1f, Screen.height);
-                pointerNormalized = new Vector2((screenPos.x / w) * 2f - 1f, (screenPos.y / h) * 2f - 1f);
-            }
-#elif ENABLE_LEGACY_INPUT_MANAGER
-            Vector3 screenPos = Input.mousePosition;
-            float w = Mathf.Max(1f, Screen.width);
-            float h = Mathf.Max(1f, Screen.height);
-            pointerNormalized = new Vector2((screenPos.x / w) * 2f - 1f, (screenPos.y / h) * 2f - 1f);
-#endif
             for (int i = 0; i < _seatViews.Count; i++)
             {
                 if (_seatViews[i].gameObject.activeInHierarchy)
                 {
-                    _seatViews[i].UpdateParallax(pointerNormalized);
+                    _seatViews[i].UpdateParallax(Vector2.zero);
                 }
             }
         }
@@ -279,11 +283,15 @@ namespace CuuChau.Arena
             rt.sizeDelta = isViewer ? ViewerSeatSize : OpponentSeatSize;
 
             float scale = 1f;
-            if (!isViewer && totalPlayers >= 8) scale = 0.91f;
-            else if (!isViewer && totalPlayers == 7) scale = 0.95f;
+            if (!isViewer && totalPlayers >= 8) scale = 0.90f;
+            else if (!isViewer && totalPlayers == 7) scale = 0.93f;
             rt.localScale = new Vector3(scale, scale, 1f);
 
             view.SetViewerLayoutScale(isViewer);
+            if (view.EquipmentGrid != null)
+            {
+                view.EquipmentGrid.SetIsViewerSeat(isViewer);
+            }
         }
 
         private void EnsureSeatPool(int count)
@@ -325,22 +333,22 @@ namespace CuuChau.Arena
                 new DemoSeatSpec
                 {
                     HeroId = "lam_thanh_vu",
-                    HeroNameVi = "Lâm Thanh Vũ",
-                    Faction = "THIEN_KIEM",
+                    HeroNameVi = "Lưu Huyền",
+                    Faction = "THANH_VAN",
                     IdentityLabel = "Chủ Công",
-                    Hp = 4,
-                    MaxHp = 4,
+                    Hp = 5,
+                    MaxHp = 5,
                     HandCount = 5,
                     Equipments = new PlayerEquipmentsDto
                     {
-                        Weapon = MakeCard("thanh_long_yen_nguyet_dao", "Huyền Long", "SPADE", "5"),
-                        Armor = MakeCard("bat_quai_tran", "Bát Quái Y", "CLUB", "2"),
+                        Weapon = MakeCard("thanh_long_yen_nguyet_dao", "Đao Đánh Tiếp", "SPADE", "5"),
+                        Armor = MakeCard("bat_quai_tran", "Áo Né Tự Động", "CLUB", "2"),
                     },
                 },
                 new DemoSeatSpec
                 {
                     HeroId = "han_thiet_phong",
-                    HeroNameVi = "Hàn Thiết Phong",
+                    HeroNameVi = "Tào Mạnh",
                     Faction = "HUYEN_THIET",
                     IdentityLabel = "Ẩn",
                     Hp = 3,
@@ -348,57 +356,56 @@ namespace CuuChau.Arena
                     HandCount = 4,
                     Equipments = new PlayerEquipmentsDto
                     {
-                        MinusOneHorse = MakeCard("xich_tho", "Truy Ảnh Hài", "HEART", "5"),
+                        MinusOneHorse = MakeCard("xich_tho", "Ngựa Đuổi Bóng", "HEART", "5"),
                     },
                 },
                 new DemoSeatSpec
                 {
                     HeroId = "to_mong_dao",
-                    HeroNameVi = "Tô Mộng Dao",
-                    Faction = "THIEN_KIEM",
+                    HeroNameVi = "Hoàng Nguyệt",
+                    Faction = "THANH_VAN",
                     IdentityLabel = "Ẩn",
                     Hp = 2,
                     MaxHp = 3,
                     HandCount = 6,
                     DelayedScrolls = new List<CardInstanceDto>
                     {
-                        MakeCard("lac_bat_tu_thuc", "Điểm Huyệt Phong Mạch", "HEART", "6"),
+                        MakeCard("lac_bat_tu_thuc", "Bùa Khóa Lượt", "HEART", "6"),
                     },
                 },
                 new DemoSeatSpec
                 {
                     HeroId = "trieu_thien_hanh",
-                    HeroNameVi = "Triệu Thiên Hành",
-                    Faction = "THIEN_KIEM",
+                    HeroNameVi = "Quan Vân",
+                    Faction = "THANH_VAN",
                     IdentityLabel = "Ẩn",
                     Hp = 3,
                     MaxHp = 4,
                     HandCount = 3,
                     Equipments = new PlayerEquipmentsDto
                     {
-                        Weapon = MakeCard("thanh_cong_kiem", "Thanh Phong", "SPADE", "6"),
-                        Armor = MakeCard("hoan_anh_giap", "Huyễn Ảnh", "CLUB", "2"),
-                        PlusOneHorse = MakeCard("tuyet_anh", "Đạp Tuyết", "SPADE", "5"),
+                        Weapon = MakeCard("thanh_cong_kiem", "Kiếm Xuyên Giáp", "SPADE", "6"),
+                        Armor = MakeCard("hoan_anh_giap", "Giáp Giảm Sát Thương", "CLUB", "2"),
                     },
                 },
                 new DemoSeatSpec
                 {
                     HeroId = "loi_chan_son",
-                    HeroNameVi = "Lôi Chấn Sơn",
-                    Faction = "THIEN_KIEM",
+                    HeroNameVi = "Trương Mãnh",
+                    Faction = "THANH_VAN",
                     IdentityLabel = "Ẩn",
-                    Hp = 1,
-                    MaxHp = 3,
+                    Hp = 2,
+                    MaxHp = 4,
                     HandCount = 2,
                     DelayedScrolls = new List<CardInstanceDto>
                     {
-                        MakeCard("thiem_dien", "Thiên Lôi Kiếp", "SPADE", "A"),
+                        MakeCard("thiem_dien", "Bùa Sấm Sét", "SPADE", "A"),
                     },
                 },
                 new DemoSeatSpec
                 {
                     HeroId = "co_huyen_co",
-                    HeroNameVi = "Cố Huyền Cơ",
+                    HeroNameVi = "Tư Mã Huyền",
                     Faction = "HUYEN_THIET",
                     IdentityLabel = "Ẩn",
                     Hp = 3,
@@ -406,14 +413,14 @@ namespace CuuChau.Arena
                     HandCount = 4,
                     Equipments = new PlayerEquipmentsDto
                     {
-                        Weapon = MakeCard("ky_lan_cung", "Linh Điểu", "HEART", "5"),
+                        Weapon = MakeCard("ky_lan_cung", "Cung Bắn Ngựa", "HEART", "5"),
                     },
                 },
                 new DemoSeatSpec
                 {
                     HeroId = "diep_vu_ngung",
-                    HeroNameVi = "Diệp Vũ Ngưng",
-                    Faction = "GIANG_NAM",
+                    HeroNameVi = "Điêu Nguyệt",
+                    Faction = "XICH_DIEM",
                     IdentityLabel = "Ẩn",
                     Hp = 2,
                     MaxHp = 3,
@@ -421,9 +428,9 @@ namespace CuuChau.Arena
                 },
                 new DemoSeatSpec
                 {
-                    HeroId = "khuong_vo_ta",
-                    HeroNameVi = "Khương Vô Tà",
-                    Faction = "AN_SAT",
+                    HeroId = "tham_mac_ngon",
+                    HeroNameVi = "Lữ Phụng",
+                    Faction = "U_MINH",
                     IdentityLabel = "Ẩn",
                     Hp = 4,
                     MaxHp = 4,

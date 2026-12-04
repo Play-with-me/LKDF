@@ -11,8 +11,8 @@ namespace CuuChau.Modals
     /// <summary>
     /// Màn Kết Ván (`MATCH_ENDED`):
     /// - Vinh danh Phe Thắng (`LORD_LOYALIST`, `REBEL`, `SPY`) và điều kiện chiến thắng.
-    /// - Liệt kê đủ 4–8 người chơi kèm Thân Phận thật, Hiệp Khách, Sinh Lực cuối trận và kết quả Thắng/Thua.
-    /// - 2 nút rõ hành động ở đáy: `Về Phòng Chờ` (`OnReturnLobbyRequested`) và `Về Sảnh Chính` (`OnBackToHallRequested`).
+    /// - Liệt kê đủ 4–8 người chơi kèm Thân Phận thật, Hiệp Khách (bảng màu Tông Môn Choice A), Sinh Lực cuối trận và kết quả Thắng/Thua.
+    /// - Tinh chỉnh viền đồng cổ mờ (#8E6C37 @ 0.55f), cỡ chữ đồng nhất &gt;= 16f.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class MatchSummaryModalView : MonoBehaviour
@@ -109,20 +109,24 @@ namespace CuuChau.Modals
             ModalUiKit.CreateModalShell(
                 _rootRect,
                 "MatchSummaryPanel",
-                new Vector2(980f, 670f),
+                new Vector2(1040f, 688f),
                 _catalog,
                 out RectTransform inner);
 
-            // Victory Banner
-            var bannerGo = new GameObject("VictoryBanner", typeof(RectTransform), typeof(Image));
-            bannerGo.transform.SetParent(inner, false);
-            var bannerRt = bannerGo.GetComponent<RectTransform>();
-            bannerRt.anchorMin = new Vector2(0f, 1f);
-            bannerRt.anchorMax = new Vector2(1f, 1f);
-            bannerRt.pivot = new Vector2(0.5f, 1f);
-            bannerRt.anchoredPosition = new Vector2(0f, -16f);
-            bannerRt.sizeDelta = new Vector2(-36f, 96f);
-            bannerGo.GetComponent<Image>().color = ModalUiKit.ObsidianInsetColor;
+            // Victory Banner with refined muted bronze border
+            GameObject bannerBox = ModalUiKit.CreateBorderedBox(
+                "VictoryBanner",
+                inner,
+                ModalUiKit.ObsidianInsetColor,
+                ModalUiKit.BronzeMutedColor,
+                1f,
+                out RectTransform bannerRt);
+            var bannerOuterRt = bannerBox.GetComponent<RectTransform>();
+            bannerOuterRt.anchorMin = new Vector2(0f, 1f);
+            bannerOuterRt.anchorMax = new Vector2(1f, 1f);
+            bannerOuterRt.pivot = new Vector2(0.5f, 1f);
+            bannerOuterRt.anchoredPosition = new Vector2(0f, -16f);
+            bannerOuterRt.sizeDelta = new Vector2(-40f, 98f);
 
             _winnerTitleText = ModalUiKit.CreateTmp(
                 "WinnerTitle",
@@ -142,7 +146,7 @@ namespace CuuChau.Modals
                 "WinnerDetail",
                 bannerRt,
                 _sansFont != null ? _sansFont : _serifFont,
-                16f,
+                16.5f,
                 ModalUiKit.AmberAccentColor,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center,
@@ -157,13 +161,13 @@ namespace CuuChau.Modals
                 "SummaryRosterScroll",
                 inner,
                 spacing: 8f,
-                padding: new RectOffset(12, 12, 10, 10),
+                padding: new RectOffset(14, 14, 10, 10),
                 out _rosterContentRect);
             var scrollRt = _rosterScrollRect.GetComponent<RectTransform>();
             scrollRt.anchorMin = Vector2.zero;
             scrollRt.anchorMax = Vector2.one;
             scrollRt.offsetMin = new Vector2(20f, 104f);
-            scrollRt.offsetMax = new Vector2(-20f, -124f);
+            scrollRt.offsetMax = new Vector2(-20f, -126f);
 
             // Bottom Action Bar: 2 Explicit Buttons
             var footerGo = new GameObject("SummaryFooter", typeof(RectTransform), typeof(HorizontalLayoutGroup));
@@ -192,14 +196,16 @@ namespace CuuChau.Modals
                 ModalUiKit.SecondaryBtnColor,
                 () => OnBackToHallRequested?.Invoke(),
                 out _,
-                out _);
+                out _,
+                _catalog,
+                "buttonSecondaryEbony9Slice");
 
             ModalUiKit.CreatePrimaryButton(
                 "Btn_ReturnLobby",
                 footerRt,
                 _catalog,
                 _serifFont != null ? _serifFont : _sansFont,
-                "Về Phòng Chờ",
+                "Về Phòng Chờ Chơi Tiếp",
                 19f,
                 () => OnReturnLobbyRequested?.Invoke(),
                 out _);
@@ -213,6 +219,7 @@ namespace CuuChau.Modals
             string playerName = string.IsNullOrEmpty(player.DisplayName)
                 ? $"Ghế {player.SeatIndex + 1}"
                 : player.DisplayName;
+            string factionHex = ModalUiKit.GetFactionAccentHex(hero.FactionCode);
 
             var rowGo = new GameObject(
                 $"SummaryRow_{player.SeatIndex}",
@@ -224,16 +231,20 @@ namespace CuuChau.Modals
             _rowObjects.Add(rowGo);
 
             var le = rowGo.GetComponent<LayoutElement>();
-            le.preferredHeight = 62f;
-            le.minHeight = 62f;
+            le.preferredHeight = 64f;
+            le.minHeight = 64f;
 
             var rowBg = rowGo.GetComponent<Image>();
             rowBg.color = isMe
-                ? new Color(0.14f, 0.11f, 0.08f, 0.98f)
+                ? new Color(0.14f, 0.105f, 0.075f, 0.98f)
                 : ModalUiKit.ObsidianSubCardColor;
 
+            var outline = rowGo.AddComponent<Outline>();
+            outline.effectColor = isMe ? ModalUiKit.BronzeBorderColor : ModalUiKit.BronzeSubtleColor;
+            outline.effectDistance = new Vector2(1f, -1f);
+
             var hlg = rowGo.GetComponent<HorizontalLayoutGroup>();
-            hlg.padding = new RectOffset(14, 14, 8, 8);
+            hlg.padding = new RectOffset(14, 16, 8, 8);
             hlg.spacing = 12f;
             hlg.childAlignment = TextAnchor.MiddleLeft;
             hlg.childControlWidth = true;
@@ -245,67 +256,79 @@ namespace CuuChau.Modals
             var portraitGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             portraitGo.transform.SetParent(rowGo.transform, false);
             var pLe = portraitGo.GetComponent<LayoutElement>();
-            pLe.preferredWidth = 46f;
-            pLe.preferredHeight = 46f;
+            pLe.preferredWidth = 48f;
+            pLe.preferredHeight = 48f;
             var pImg = portraitGo.GetComponent<Image>();
             Sprite heroSprite = ModalUiKit.ResolveHeroSprite(_catalog, hero);
             pImg.sprite = heroSprite;
             pImg.preserveAspect = true;
-            pImg.color = heroSprite != null ? Color.white : ModalUiKit.ObsidianInsetColor;
+            pImg.color = heroSprite != null ? Color.white : ModalUiKit.GetFactionBadgeBgColor(hero.FactionCode);
 
-            // Player & Hero Name
+            // Player & Hero Name (Choice A faction accent)
             var nameTmp = ModalUiKit.CreateTmp(
                 "PlayerHeroName",
                 rowGo.transform,
                 _serifFont != null ? _serifFont : _sansFont,
-                17f,
+                17.5f,
                 ModalUiKit.GoldIvoryColor,
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft);
+            nameTmp.enableAutoSizing = true;
+            nameTmp.fontSizeMin = 15f;
+            nameTmp.fontSizeMax = 17.5f;
             var nameLe = nameTmp.gameObject.AddComponent<LayoutElement>();
             nameLe.flexibleWidth = 1f;
-            nameTmp.text = $"{playerName}{seatTag} · {hero.NameVi} ({hero.FactionVi})";
+            nameTmp.text = $"{playerName}{seatTag} · {hero.NameVi} <color={factionHex}>[{hero.FactionVi}]</color>";
 
             // True Revealed Identity
             var roleTmp = ModalUiKit.CreateTmp(
                 "TrueIdentity",
                 rowGo.transform,
                 _sansFont != null ? _sansFont : _serifFont,
-                16f,
+                16.5f,
                 GetIdentityColor(player.Identity),
                 FontStyles.Bold,
                 TextAlignmentOptions.Center);
             var roleLe = roleTmp.gameObject.AddComponent<LayoutElement>();
-            roleLe.preferredWidth = 140f;
+            roleLe.preferredWidth = 142f;
             roleTmp.text = roleVi;
 
-            // Final HP
+            // Final HP (>= 16f)
             int clampedHp = Mathf.Max(0, player.Hp);
             int maxHp = Mathf.Max(clampedHp, player.MaxHp > 0 ? player.MaxHp : hero.MaxHp);
-            string hpState = player.Alive ? $"Máu: {clampedHp}/{maxHp}" : $"Trọng thương (0/{maxHp})";
+            string hpState = player.Alive ? $"Máu: {clampedHp}/{maxHp}" : $"Hạ gục (0/{maxHp})";
             var hpTmp = ModalUiKit.CreateTmp(
                 "FinalHp",
                 rowGo.transform,
                 _monoFont != null ? _monoFont : _sansFont,
-                15f,
+                16f,
                 player.Alive ? ModalUiKit.BodyIvoryColor : ModalUiKit.MutedSandColor,
                 FontStyles.Bold,
                 TextAlignmentOptions.Center);
             var hpLe = hpTmp.gameObject.AddComponent<LayoutElement>();
-            hpLe.preferredWidth = 170f;
+            hpLe.preferredWidth = 174f;
             hpTmp.text = hpState;
 
-            // Win/Loss Badge
+            // Win/Loss Pill Badge
+            var badgeGo = new GameObject("ResultPill", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            badgeGo.transform.SetParent(rowGo.transform, false);
+            var resLe = badgeGo.GetComponent<LayoutElement>();
+            resLe.preferredWidth = 114f;
+            resLe.preferredHeight = 36f;
+            var badgeImg = badgeGo.GetComponent<Image>();
+            badgeImg.color = isWinner
+                ? new Color(0.08f, 0.24f, 0.18f, 0.94f)
+                : new Color(0.24f, 0.08f, 0.08f, 0.92f);
+
             var resultTmp = ModalUiKit.CreateTmp(
                 "ResultBadge",
-                rowGo.transform,
+                badgeGo.transform,
                 _sansFont != null ? _sansFont : _serifFont,
                 16f,
                 isWinner ? ModalUiKit.EmeraldAccentColor : ModalUiKit.CrimsonAccentColor,
                 FontStyles.Bold,
-                TextAlignmentOptions.MidlineRight);
-            var resLe = resultTmp.gameObject.AddComponent<LayoutElement>();
-            resLe.preferredWidth = 110f;
+                TextAlignmentOptions.Center);
+            ModalUiKit.StretchFull(resultTmp.rectTransform, 6f, 2f);
             resultTmp.text = isWinner ? "THẮNG" : "THUA";
         }
 
@@ -341,9 +364,9 @@ namespace CuuChau.Modals
             return identity.Trim().ToUpperInvariant() switch
             {
                 "LORD" => ModalUiKit.AmberAccentColor,
-                "LOYALIST" => new Color(0.40f, 0.76f, 0.96f, 1f),
-                "REBEL" => ModalUiKit.CrimsonAccentColor,
-                "SPY" => new Color(0.76f, 0.56f, 0.96f, 1f),
+                "LOYALIST" => ModalUiKit.FactionHuyenThietAccent,
+                "REBEL" => ModalUiKit.FactionXichDiemAccent,
+                "SPY" => ModalUiKit.FactionUMinhAccent,
                 _ => ModalUiKit.MutedSandColor,
             };
         }

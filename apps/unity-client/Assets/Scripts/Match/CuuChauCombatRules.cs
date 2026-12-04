@@ -542,13 +542,13 @@ namespace CuuChau.Match
                 return pv.ActiveInterrupt.Kind switch
                 {
                     "WAIT_DODGE" or "WAIT_AOE_DODGE" or "WAIT_HU_JIA" =>
-                        "Chỉ có thể xuất lá Thân Pháp (hoặc kỹ năng tương đương) để né đòn.",
+                        "Chỉ có thể đánh lá Né Đòn (hoặc kỹ năng tương đương) để tránh đòn.",
                     "WAIT_AOE_SAT" or "WAIT_DUEL_SAT" or "WAIT_COLLATERAL_SAT" or "ASK_THANH_LONG" or "WAIT_JI_JIANG" =>
-                        "Chỉ có thể xuất lá Kiếm Trảm để đáp trả lúc này.",
+                        "Chỉ có thể đánh lá Đánh Chém để đáp trả lúc này.",
                     "WAIT_NULLIFICATION" =>
-                        "Chỉ có thể xuất lá Hóa Giải Chân Khí lúc này.",
+                        "Chỉ có thể đánh lá Chặn Mưu Kế lúc này.",
                     "WAIT_PEACH_RESCUE" =>
-                        "Chỉ có thể dùng Hồi Xuân Đan để cứu người đang hấp hối.",
+                        "Chỉ có thể dùng Thuốc Hồi Máu để cứu người đang hấp hối.",
                     _ => "Lá bài này không dùng được cho phản ứng hiện tại.",
                 };
             }
@@ -568,37 +568,37 @@ namespace CuuChau.Match
 
             if (card.CardKey == "thiem")
             {
-                return "Thân Pháp chỉ dùng để phản ứng né đòn khi bị tấn công.";
+                return "Né Đòn chỉ dùng để tránh đòn khi bị tấn công.";
             }
             if (card.CardKey == "vo_giai_kha_kich")
             {
-                return "Hóa Giải Chân Khí chỉ dùng khi có bí kíp đang chờ hóa giải.";
+                return "Chặn Mưu Kế chỉ dùng khi có lá Cẩm Nang đang chờ chặn.";
             }
             if (card.CardKey == "dao" && me.Hp >= me.MaxHp)
             {
-                return "Sinh Lực đang đầy, chưa cần dùng Hồi Xuân Đan.";
+                return "Máu đang đầy, chưa cần dùng Thuốc Hồi Máu.";
             }
             if (card.CardKey is "sat" or "pha_giap_tram")
             {
                 if (pv.PeacefulFirstRound && pv.RoundNumber == 1)
                 {
-                    return "Vòng 1 Hòa Bình: Không được xuất Kiếm Trảm ở vòng đầu tiên.";
+                    return "Vòng 1 Hòa Bình: Không được đánh Đánh Chém ở vòng đầu tiên.";
                 }
                 int satUsed = pv.TurnFlags?.SatUsedThisTurn ?? 0;
                 int maxSat = GetMaxSatPerTurn(pv, me);
                 if (satUsed >= maxSat)
                 {
-                    return $"Đã hết lượt xuất Kiếm Trảm ({satUsed}/{maxSat}) — cần Liên Hoàn Nỏ.";
+                    return $"Đã hết lượt Đánh Chém ({satUsed}/{maxSat}) — cần Nỏ Liên Thanh.";
                 }
                 return "Không có mục tiêu hợp lệ nào trong tầm đánh hiện tại.";
             }
             if (card.CardKey == "thuan_thu_khien_duong")
             {
-                return "Không có đối thủ hợp lệ có bài ở khoảng cách 1 cho Thám Nang Thủ.";
+                return "Không có đối thủ hợp lệ có bài ở khoảng cách 1 cho Lấy Bài Gần.";
             }
             if (card.CardKey == "qua_ha_sai_cau")
             {
-                return "Không có đối thủ nào còn bài hoặc trang bị để dùng Phá Trận Chưởng.";
+                return "Không có đối thủ nào còn bài hoặc trang bị để dùng Phá Bỏ Bài.";
             }
             if (card.CardKey == "ta_dao_sat_nhan")
             {
@@ -606,7 +606,7 @@ namespace CuuChau.Match
             }
             if (card.CardKey == "lac_bat_tu_thuc")
             {
-                return "Không có mục tiêu hợp lệ để đặt Điểm Huyệt Phong Mạch.";
+                return "Không có mục tiêu hợp lệ để đặt Bùa Khóa Lượt.";
             }
             if (card.CardKey is "quyet_dau" or "kinh_loi_chan")
             {
@@ -682,11 +682,11 @@ namespace CuuChau.Match
                 string actorName = ResolveSeatHeroName(pv, actorSeat);
                 return pv.ActiveInterrupt.Kind switch
                 {
-                    "WAIT_DODGE" or "WAIT_AOE_DODGE" => $"Chờ Xuất Thân Pháp · {actorName}",
-                    "WAIT_NULLIFICATION" => $"Chờ Hóa Giải Chân Khí · {pv.ActiveInterrupt.ScrollNameVi}",
-                    "WAIT_PEACH_RESCUE" => $"Hấp Hối Cầu Hồi Xuân · {actorName}",
-                    "WAIT_AOE_SAT" or "WAIT_DUEL_SAT" or "WAIT_COLLATERAL_SAT" => $"Chờ Xuất Kiếm Trảm · {actorName}",
-                    "WAIT_HARVEST_PICK" => $"Thiên Bảo Xuất Thế · {actorName}",
+                    "WAIT_DODGE" or "WAIT_AOE_DODGE" => $"Chờ Đánh Né Đòn · {actorName}",
+                    "WAIT_NULLIFICATION" => $"Chờ Chặn Mưu Kế · {pv.ActiveInterrupt.ScrollNameVi}",
+                    "WAIT_PEACH_RESCUE" => $"Cầu Thuốc Hồi Máu · {actorName}",
+                    "WAIT_AOE_SAT" or "WAIT_DUEL_SAT" or "WAIT_COLLATERAL_SAT" => $"Chờ Đánh Chém · {actorName}",
+                    "WAIT_HARVEST_PICK" => $"Mở Kho Chia Bài · {actorName}",
                     "PICK_TARGET_CARD" => $"Đoạt / Phá Bài · {actorName}",
                     "WAIT_GUAN_XING" => $"Xếp Tinh Bàn · {actorName}",
                     "WAIT_YI_JI" => $"Di Sách Quyết · {actorName}",
@@ -694,7 +694,7 @@ namespace CuuChau.Match
                     "ASK_LIU_LI" => $"Chuyển Hoa Ảnh · {actorName}",
                     "WAIT_TU_XI" => $"Kỳ Tập Đạo · {actorName}",
                     "WAIT_GUI_CAI" => $"Nghịch Mệnh Phù · {actorName}",
-                    "WAIT_JI_JIANG" => $"Hiệu Lệnh Kiếm Trảm · {actorName}",
+                    "WAIT_JI_JIANG" => $"Hiệu Lệnh Đánh Chém · {actorName}",
                     "WAIT_HU_JIA" => $"Huyền Giáp Vệ · {actorName}",
                     _ => $"Phản Ứng Tuyệt Kỹ · {actorName}",
                 };

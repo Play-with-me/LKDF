@@ -8,42 +8,81 @@ using UnityEngine;
 namespace CuuChau.Cards
 {
     /// <summary>
-    /// Bố trí 1–12 lá bài trên tay thành cung quạt vật lý mềm mại ở đáy bàn,
-    /// tự co cung góc theo số lá để không tràn ngang ở 1920x1080 lẫn 1280x720,
-    /// kèm cơ chế Rẽ Quạt Né Lá (Neighbor Parting) khi soi lá 1.7x.
+    /// Bố trí 1–12+ lá bài trên tay thành cung quạt vật lý mềm mại ở đáy bàn,
+    /// tự co cung ngang linh hoạt cho cả 1920x1080, 1280x720 và 960x600 để không bao giờ
+    /// chạm ViewerSeat hay BottomRightActionDock, kèm cơ chế Rẽ Quạt Né Lá rộng (48–64px) lộ 100% mặt bài khi soi.
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(RectTransform))]
     public sealed class ArcFanHandLayout : MonoBehaviour
     {
         [Header("Thông Số Cung Quạt Bàn Đấu")]
-        [SerializeField] private float fanRadius = 1150f;
-        [SerializeField] private float baseCardY = -14f;
+        [SerializeField] private float fanRadius = 1160f;
+        [SerializeField] private float baseCardY = -16f;
         [SerializeField] private float baseCardScale = 0.88f;
         [SerializeField] private float minCardScaleAtMaxHand = 0.74f;
-        [SerializeField] private float maxSingleStepDeg = 5.4f;
-        [SerializeField] private float maxTotalArcDeg = 42f;
-        [SerializeField] private float maxHorizontalSpan = 1040f;
+        [SerializeField] private float maxSingleStepDeg = 6.6f;
+        [SerializeField] private float maxTotalArcDeg = 44f;
+        [SerializeField] private float maxHorizontalSpan = 1000f;
 
         [Header("Rẽ Quạt Né Lá (Neighbor Parting)")]
-        [SerializeField] private float hoverScale = 1.42f;
-        [SerializeField] private float hoverLiftY = 54f;
-        [SerializeField] private float neighborMinPartPx = 34f;
-        [SerializeField] private float neighborMaxPartPx = 56f;
+        [SerializeField] private float hoverScale = 1.24f;
+        [SerializeField] private float hoverLiftY = 40f;
+        [SerializeField] private float neighborMinPartPx = 38f;
+        [SerializeField] private float neighborMaxPartPx = 52f;
+
+        private struct PrevCardPose
+        {
+            public string InstanceId;
+            public int SlotIndex;
+            public Vector2 AnchoredPos;
+            public float RotationZ;
+            public float UniformScale;
+        }
+
+        private const float MaxDealStaggerDelaySec = 0.36f;
+        private static readonly Vector2 DefaultDrawLocalFallback = new Vector2(0f, 260f);
 
         private readonly List<CardView25D> _activeCards = new();
         private readonly List<CardView25D> _cardPool = new();
+        private readonly HashSet<string> _knownCardIds = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> _scratchCurrentIds = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<int> _scratchNewCardIndices = new List<int>(16);
+        private readonly List<PrevCardPose> _scratchPrevPoses = new List<PrevCardPose>(16);
 
         private RectTransform _rectTransform;
+        private Vector2 _lastObservedSize;
+        private float _lastObservedStageWidth;
         private VisualCatalogSO _catalog;
         private TMP_FontAsset _serifFont;
         private TMP_FontAsset _sansFont;
         private TMP_FontAsset _monoFont;
         private Material _sharedBurnMaterial;
         private int _hoveredIndex = -1;
+        private bool _reducedMotion;
+        private bool _hasCustomDrawOrigin;
+        private Vector3 _drawOriginWorldPos;
 
         public int CardCount => _activeCards.Count;
         public int HoveredIndex => _hoveredIndex;
+        public bool ReducedMotion => _reducedMotion;
+        public IReadOnlyList<CardView25D> CardViews => _activeCards;
+
+        public CardView25D SelectedCardView
+        {
+            get
+            {
+                for (int i = 0; i < _activeCards.Count; i++)
+                {
+                    CardView25D card = _activeCards[i];
+                    if (card != null && card.IsSelected)
+                    {
+                        return card;
+                    }
+                }
+                return null;
+            }
+        }
 
         public RectTransform RectTransform
         {
@@ -67,6 +106,20 @@ namespace CuuChau.Cards
             _rectTransform = GetComponent<RectTransform>();
         }
 
+        private void OnRectTransformDimensionsChange()
+        {
+            if (_activeCards.Count == 0) return;
+
+            Vector2 size = RectTransform.rect.size;
+            float stageWidth = ResolveStageWidth();
+            if ((size - _lastObservedSize).sqrMagnitude > 1f || Mathf.Abs(stageWidth - _lastObservedStageWidth) > 1f)
+            {
+                _lastObservedSize = size;
+                _lastObservedStageWidth = stageWidth;
+                ApplyRestPosesToActiveCards(_hoveredIndex);
+            }
+        }
+
         public void InitializeFan(
             VisualCatalogSO catalog,
             TMP_FontAsset serifFont,
@@ -77,6 +130,77 @@ namespace CuuChau.Cards
             _serifFont = serifFont;
             _sansFont = sansFont;
             _monoFont = monoFont;
+        }
+
+        public void SetDrawOriginWorldPos(Vector3 worldPos)
+        {
+            _hasCustomDrawOrigin = true;
+            _drawOriginWorldPos = worldPos;
+        }
+
+        public void SetReducedMotion(bool reduced)
+        {
+            _reducedMotion = reduced;
+            for (int i = 0; i < _activeCards.Count; i++)
+            {
+                if (_activeCards[i] != null)
+                {
+                    _activeCards[i].ReducedMotion = reduced;
+                }
+            }
+            for (int i = 0; i < _cardPool.Count; i++)
+            {
+                if (_cardPool[i] != null)
+                {
+                    _cardPool[i].ReducedMotion = reduced;
+                }
+            }
+        }
+
+        public void ResetDealtCardTracking()
+        {
+            _knownCardIds.Clear();
+        }
+
+        public void RefreshPlayableStates(Func<string, bool> playableByInstanceId)
+        {
+            if (playableByInstanceId == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _activeCards.Count; i++)
+            {
+                CardView25D card = _activeCards[i];
+                if (card != null)
+                {
+                    card.SetPlayable(playableByInstanceId(card.InstanceId));
+                }
+            }
+        }
+
+        public void ClearSelection()
+        {
+            for (int i = 0; i < _activeCards.Count; i++)
+            {
+                CardView25D card = _activeCards[i];
+                if (card != null)
+                {
+                    card.SetSelected(false);
+                }
+            }
+        }
+
+        public void SelectCardByIndex(int index)
+        {
+            for (int i = 0; i < _activeCards.Count; i++)
+            {
+                CardView25D card = _activeCards[i];
+                if (card != null)
+                {
+                    card.SetSelected(i == index);
+                }
+            }
         }
 
         public void SetSharedBurnMaterial(Material burnMaterial)
@@ -90,8 +214,44 @@ namespace CuuChau.Cards
 
         public void SetCards(List<CardInstanceDto> cards, Func<CardInstanceDto, bool> playablePredicate)
         {
-            int prevCount = _activeCards.Count;
             int targetCount = cards != null ? cards.Count : 0;
+            if (targetCount == 0)
+            {
+                EnsureActiveCardCount(0);
+                _hoveredIndex = -1;
+                _knownCardIds.Clear();
+                _scratchCurrentIds.Clear();
+                _scratchNewCardIndices.Clear();
+                _scratchPrevPoses.Clear();
+                return;
+            }
+
+            bool animateLive = Application.isPlaying && !_reducedMotion;
+            _scratchPrevPoses.Clear();
+            if (animateLive)
+            {
+                for (int i = 0; i < _activeCards.Count; i++)
+                {
+                    CardView25D prevCard = _activeCards[i];
+                    if (prevCard == null || string.IsNullOrEmpty(prevCard.InstanceId))
+                    {
+                        continue;
+                    }
+
+                    RectTransform prevRt = prevCard.RectTransform;
+                    float rawEulerZ = prevRt.localEulerAngles.z;
+                    float signedEulerZ = Mathf.Repeat(rawEulerZ + 180f, 360f) - 180f;
+                    _scratchPrevPoses.Add(new PrevCardPose
+                    {
+                        InstanceId = prevCard.InstanceId,
+                        SlotIndex = i,
+                        AnchoredPos = prevRt.anchoredPosition,
+                        RotationZ = signedEulerZ,
+                        UniformScale = prevRt.localScale.x > 0.001f ? prevRt.localScale.x : 1f
+                    });
+                }
+            }
+
             EnsureActiveCardCount(targetCount);
             _hoveredIndex = -1;
 
@@ -105,6 +265,7 @@ namespace CuuChau.Cards
                 Sprite suit = _catalog != null ? _catalog.GetSuitSprite(dto.Suit) : null;
 
                 CardView25D view = _activeCards[i];
+                view.ReducedMotion = _reducedMotion;
                 view.BuildHierarchyIfNeeded(_catalog, _serifFont, _sansFont, _monoFont);
                 if (_sharedBurnMaterial != null)
                 {
@@ -124,25 +285,145 @@ namespace CuuChau.Cards
                 view.SetSelected(false);
             }
 
-            if (Application.isPlaying && prevCount > 0)
+            _lastObservedSize = RectTransform.rect.size;
+            _lastObservedStageWidth = ResolveStageWidth();
+
+            if (!animateLive)
             {
-                ApplyRestPosesToActiveCards(_hoveredIndex);
+                _knownCardIds.Clear();
+                for (int i = 0; i < targetCount; i++)
+                {
+                    CardInstanceDto dto = cards[i];
+                    if (dto != null && !string.IsNullOrEmpty(dto.Id))
+                    {
+                        _knownCardIds.Add(dto.Id);
+                    }
+                }
+                ForceLayoutImmediate(_hoveredIndex);
+                return;
             }
-            else
+
+            bool wasEmptyTracking = _knownCardIds.Count == 0;
+            _scratchNewCardIndices.Clear();
+            _scratchCurrentIds.Clear();
+
+            for (int i = 0; i < targetCount; i++)
+            {
+                CardInstanceDto dto = cards[i];
+                string id = dto != null ? dto.Id : null;
+                if (!string.IsNullOrEmpty(id))
+                {
+                    if (!_knownCardIds.Contains(id))
+                    {
+                        _scratchNewCardIndices.Add(i);
+                    }
+                    _scratchCurrentIds.Add(id);
+                }
+                else if (wasEmptyTracking)
+                {
+                    _scratchNewCardIndices.Add(i);
+                }
+            }
+
+            _knownCardIds.Clear();
+            foreach (string id in _scratchCurrentIds)
+            {
+                _knownCardIds.Add(id);
+            }
+
+            ApplyLayoutPoses(snapImmediate: false);
+
+            if (_scratchPrevPoses.Count > 0)
+            {
+                for (int i = 0; i < targetCount; i++)
+                {
+                    if (ContainsInt(_scratchNewCardIndices, i))
+                    {
+                        continue;
+                    }
+
+                    CardView25D view = _activeCards[i];
+                    if (view == null || string.IsNullOrEmpty(view.InstanceId))
+                    {
+                        continue;
+                    }
+
+                    for (int p = 0; p < _scratchPrevPoses.Count; p++)
+                    {
+                        PrevCardPose prev = _scratchPrevPoses[p];
+                        if (string.Equals(prev.InstanceId, view.InstanceId, StringComparison.Ordinal))
+                        {
+                            if (prev.SlotIndex != i)
+                            {
+                                view.ApplyVisualPoseForSlotShift(prev.AnchoredPos, prev.RotationZ, prev.UniformScale);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (_scratchNewCardIndices.Count > 0)
+            {
+                Vector2 drawLocalInHand = _hasCustomDrawOrigin
+                    ? (Vector2)RectTransform.InverseTransformPoint(_drawOriginWorldPos)
+                    : DefaultDrawLocalFallback;
+
+                for (int dealOrder = 0; dealOrder < _scratchNewCardIndices.Count; dealOrder++)
+                {
+                    int cardIndex = _scratchNewCardIndices[dealOrder];
+                    if (cardIndex < 0 || cardIndex >= _activeCards.Count)
+                    {
+                        continue;
+                    }
+
+                    CardView25D view = _activeCards[cardIndex];
+                    if (view == null)
+                    {
+                        continue;
+                    }
+
+                    Vector2 startOffset = drawLocalInHand - view.RestAnchoredPosition;
+                    float startRotDeg = -13f + dealOrder * 2.5f;
+                    float delaySec = Mathf.Min(MaxDealStaggerDelaySec, dealOrder * CuuChauMotionTokens.StaggerCardDealStepSec);
+                    view.PlayDealEntrance(startOffset, startRotDeg, delaySec);
+                }
+            }
+        }
+
+        private void ApplyLayoutPoses(bool snapImmediate)
+        {
+            if (snapImmediate)
             {
                 ForceLayoutImmediate(_hoveredIndex);
             }
+            else
+            {
+                ApplyRestPosesToActiveCards(_hoveredIndex);
+            }
+        }
+
+        private static bool ContainsInt(List<int> list, int value)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i] == value)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void PopulateDemoHand(int hoveredIndex = 2)
         {
             var demoCards = new List<CardInstanceDto>
             {
-                new() { Id = "demo_1", CardKey = "dao", NameVi = "Đào", Rank = "3", Suit = "HEART", Category = "BASIC" },
-                new() { Id = "demo_2", CardKey = "vo_giai_kha_kich", NameVi = "Hóa Giải Chân Khí", Rank = "10", Suit = "SPADE", Category = "SCROLL" },
-                new() { Id = "demo_3", CardKey = "sat", NameVi = "Trảm", Rank = "7", Suit = "SPADE", Category = "BASIC" },
-                new() { Id = "demo_4", CardKey = "thiem", NameVi = "Thiểm", Rank = "2", Suit = "DIAMOND", Category = "BASIC" },
-                new() { Id = "demo_5", CardKey = "bat_quai_tran", NameVi = "Bát Quái Trận", Rank = "2", Suit = "CLUB", Category = "EQUIP" },
+                new() { Id = "demo_1", CardKey = "dao", NameVi = "Thuốc Hồi Máu", Rank = "3", Suit = "HEART", Category = "BASIC" },
+                new() { Id = "demo_2", CardKey = "vo_giai_kha_kich", NameVi = "Chặn Mưu Kế", Rank = "10", Suit = "SPADE", Category = "SCROLL" },
+                new() { Id = "demo_3", CardKey = "sat", NameVi = "Đánh Chém", Rank = "7", Suit = "SPADE", Category = "BASIC" },
+                new() { Id = "demo_4", CardKey = "thiem", NameVi = "Né Đòn", Rank = "2", Suit = "DIAMOND", Category = "BASIC" },
+                new() { Id = "demo_5", CardKey = "bat_quai_tran", NameVi = "Áo Né Tự Động", Rank = "2", Suit = "CLUB", Category = "ARMOR" },
             };
 
             SetCards(demoCards, dto => dto.CardKey == "dao" || dto.CardKey == "sat" || dto.CardKey == "bat_quai_tran");
@@ -194,7 +475,6 @@ namespace CuuChau.Cards
 
         private void EnsureActiveCardCount(int count)
         {
-            // Thu hồi card dư về pool
             while (_activeCards.Count > count)
             {
                 int lastIdx = _activeCards.Count - 1;
@@ -205,7 +485,6 @@ namespace CuuChau.Cards
                 _cardPool.Add(card);
             }
 
-            // Cấp phát thêm card từ pool hoặc tạo mới
             while (_activeCards.Count < count)
             {
                 CardView25D card;
@@ -224,6 +503,7 @@ namespace CuuChau.Cards
                 }
 
                 card.name = $"HandCard_{_activeCards.Count}";
+                card.ReducedMotion = _reducedMotion;
                 card.BuildHierarchyIfNeeded(_catalog, _serifFont, _sansFont, _monoFont);
                 SubscribeCardEvents(card);
                 _activeCards.Add(card);
@@ -318,10 +598,18 @@ namespace CuuChau.Cards
                 return;
             }
 
-            float containerWidth = RectTransform.rect.width;
-            float safeSpan = containerWidth > 320f
-                ? Mathf.Min(maxHorizontalSpan, containerWidth - 240f)
+            float rectWidth = RectTransform.rect.width;
+            float safeSpan = rectWidth > 320f
+                ? Mathf.Min(maxHorizontalSpan, rectWidth - 96f)
                 : maxHorizontalSpan;
+
+            float stageWidth = ResolveStageWidth();
+            if (stageWidth > 640f)
+            {
+                // Bảo toàn hành lang an toàn giữa ViewerSeat (trái) và ActionDock (phải) ở cả 1920x1080 lẫn 960x600 (1821.5w)
+                safeSpan = Mathf.Min(safeSpan, stageWidth - 888f);
+            }
+            safeSpan = Mathf.Max(320f, safeSpan);
 
             if (count <= 12)
             {
@@ -331,10 +619,6 @@ namespace CuuChau.Cards
             else
             {
                 restScale = Mathf.Max(0.56f, minCardScaleAtMaxHand - (count - 12) * 0.022f);
-                if (containerWidth > 320f)
-                {
-                    safeSpan = Mathf.Min(maxHorizontalSpan, Mathf.Max(safeSpan, containerWidth - 170f));
-                }
             }
 
             float effectiveRadius = GetEffectiveFanRadius(count);
@@ -344,13 +628,40 @@ namespace CuuChau.Cards
             float maxTotalArcFromSpanDeg = maxHalfRadFromSpan * Mathf.Rad2Deg * 2f;
 
             float allowedTotalArc = Mathf.Min(maxTotalArcDeg, maxTotalArcFromSpanDeg);
-            float effectiveSingleStep = count > 12
-                ? Mathf.Max(1.05f, maxSingleStepDeg * (12f / count))
-                : maxSingleStepDeg;
-            float desiredTotalArc = (count - 1) * effectiveSingleStep;
+            float targetStep = count <= 7
+                ? Mathf.Max(7.1f, maxSingleStepDeg)
+                : (count > 12 ? Mathf.Max(1.05f, maxSingleStepDeg * (12f / count)) : maxSingleStepDeg);
+
+            float desiredTotalArc = (count - 1) * targetStep;
             float actualTotalArc = Mathf.Min(desiredTotalArc, allowedTotalArc);
 
             stepDeg = actualTotalArc / (count - 1);
+        }
+
+        private float ResolveStageWidth()
+        {
+            if (transform.parent is RectTransform parentRt && parentRt.rect.width > 320f)
+            {
+                return parentRt.rect.width;
+            }
+            Canvas rootCanvas = GetComponentInParent<Canvas>();
+            if (rootCanvas != null && rootCanvas.transform is RectTransform canvasRt && canvasRt.rect.width > 320f)
+            {
+                return canvasRt.rect.width;
+            }
+            return 0f;
+        }
+
+        private float ResolveHorizontalCenterOffset()
+        {
+            // Bù lệch tâm +20px khi ArcFanHandRoot trong scene đặt tại anchoredPosition.x = -18f
+            // để quạt bài nằm chính giữa hành lang giữa ViewerSeat và BottomRightActionDock.
+            float parentOffsetX = RectTransform.anchoredPosition.x;
+            if (parentOffsetX < -6f && parentOffsetX > -36f)
+            {
+                return 20f;
+            }
+            return 0f;
         }
 
         private float GetEffectiveFanRadius(int count)
@@ -375,7 +686,7 @@ namespace CuuChau.Cards
             float angleFromUpDeg = centeredIndex * stepDeg;
             float angleRad = angleFromUpDeg * Mathf.Deg2Rad;
 
-            float x = effectiveRadius * Mathf.Sin(angleRad);
+            float x = ResolveHorizontalCenterOffset() + effectiveRadius * Mathf.Sin(angleRad);
             float yDrop = effectiveRadius * (1f - Mathf.Cos(angleRad));
             float y = baseCardY - yDrop;
 
@@ -403,7 +714,7 @@ namespace CuuChau.Cards
             }
 
             int distance = Mathf.Abs(index - hoveredIdx);
-            float magnitude = Mathf.Max(neighborMinPartPx, neighborMaxPartPx - (distance - 1) * 9f);
+            float magnitude = Mathf.Max(neighborMinPartPx, neighborMaxPartPx - (distance - 1) * 6f);
             return index < hoveredIdx ? -magnitude : magnitude;
         }
     }

@@ -25,14 +25,26 @@ namespace CuuChau.Editor
     {
         private static readonly string[] NineSlice64Targets =
         {
-            "Assets/Art/UI/card_frame_9slice.png",
             "Assets/Art/UI/seat_frame_9slice.png",
             "Assets/Art/UI/silk_scroll_tooltip_9slice.png",
         };
 
-        private static readonly string[] NineSlice32Targets =
+        private static readonly string[] NineSlice48Targets =
         {
+            "Assets/Art/UI/seat_highlight_hollow_9slice.png",
+        };
+
+        private static readonly string[] NineSlice24Targets =
+        {
+            "Assets/Art/UI/card_frame_9slice.png",
             "Assets/Art/UI/action_button_primary_9slice.png",
+            "Assets/Art/UI/button_secondary_ebony_9slice.png",
+            "Assets/Art/UI/button_danger_9slice.png",
+        };
+
+        private static readonly string[] NineSlice14Targets =
+        {
+            "Assets/Art/UI/chip_plaque_9slice.png",
         };
 
         public static void BuildAll()
@@ -153,7 +165,9 @@ namespace CuuChau.Editor
             }
 
             foreach (string path in NineSlice64Targets) ApplyNineSliceBorder(path, 64f);
-            foreach (string path in NineSlice32Targets) ApplyNineSliceBorder(path, 32f);
+            foreach (string path in NineSlice48Targets) ApplyNineSliceBorder(path, 48f);
+            foreach (string path in NineSlice24Targets) ApplyNineSliceBorder(path, 24f);
+            foreach (string path in NineSlice14Targets) ApplyNineSliceBorder(path, 14f);
         }
 
         private static void ApplyNineSliceBorder(string assetPath, float borderPx)
@@ -162,7 +176,13 @@ namespace CuuChau.Editor
             if (importer == null) return;
 
             var border = new Vector4(borderPx, borderPx, borderPx, borderPx);
+            var texSettings = new TextureImporterSettings();
+            importer.ReadTextureSettings(texSettings);
+            texSettings.spriteMeshType = SpriteMeshType.FullRect;
+            texSettings.spriteBorder = border;
+            importer.SetTextureSettings(texSettings);
             importer.spriteBorder = border;
+            importer.GetSourceTextureWidthAndHeight(out int texW, out int texH);
 
             var factory = new SpriteDataProviderFactories();
             factory.Init();
@@ -173,6 +193,10 @@ namespace CuuChau.Editor
                 SpriteRect[] rects = dataProvider.GetSpriteRects();
                 if (rects != null && rects.Length > 0)
                 {
+                    if (texW > 0 && texH > 0)
+                    {
+                        rects[0].rect = new Rect(0f, 0f, texW, texH);
+                    }
                     rects[0].alignment = SpriteAlignment.Center;
                     rects[0].pivot = new Vector2(0.5f, 0.5f);
                     rects[0].border = border;
@@ -320,6 +344,7 @@ namespace CuuChau.Editor
             catalog.hpSocketEmpty = LoadSprite("Assets/Art/UI/hp_socket_empty.png");
             catalog.sealBattleLog = LoadSprite("Assets/Art/UI/seal_battle_log.png");
             catalog.sealSettingsGear = LoadSprite("Assets/Art/UI/seal_settings_gear.png");
+            catalog.sealRefereeBalance = LoadSprite("Assets/Art/UI/seal_referee_balance.png");
 
             catalog.suitSpade = LoadSprite("Assets/Art/UI/suit_spade.png");
             catalog.suitClub = LoadSprite("Assets/Art/UI/suit_club.png");
@@ -329,9 +354,16 @@ namespace CuuChau.Editor
             catalog.factionHuyenThiet = LoadSprite("Assets/Art/UI/faction_huyen_thiet.png");
             catalog.factionGiangNam = LoadSprite("Assets/Art/UI/faction_giang_nam.png");
             catalog.factionAnSat = LoadSprite("Assets/Art/UI/faction_an_sat.png");
+            catalog.factionThanhVan = LoadSprite("Assets/Art/UI/faction_thanh_van.png");
+            catalog.factionXichDiem = LoadSprite("Assets/Art/UI/faction_xich_diem.png");
+            catalog.factionUMinh = LoadSprite("Assets/Art/UI/faction_u_minh.png");
             catalog.targetReticleRing = LoadSprite("Assets/Art/UI/target_reticle_ring.png");
             catalog.arrowHeadSilk = LoadSprite("Assets/Art/UI/arrow_head_silk.png");
             catalog.actionButtonPrimary9Slice = LoadSprite("Assets/Art/UI/action_button_primary_9slice.png");
+            catalog.seatHighlightHollow9Slice = LoadSprite("Assets/Art/UI/seat_highlight_hollow_9slice.png");
+            catalog.buttonSecondaryEbony9Slice = LoadSprite("Assets/Art/UI/button_secondary_ebony_9slice.png");
+            catalog.buttonDanger9Slice = LoadSprite("Assets/Art/UI/button_danger_9slice.png");
+            catalog.chipPlaque9Slice = LoadSprite("Assets/Art/UI/chip_plaque_9slice.png");
 
             catalog.heroPortraits = new List<HeroPortraitEntry>
             {

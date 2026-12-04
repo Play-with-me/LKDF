@@ -226,7 +226,7 @@ namespace CuuChau.Editor
                 catalog.heroPortraits.Add(new HeroPortraitEntry
                 {
                     heroId = "trieu_thien_hanh",
-                    displayNameVi = "Triệu Thiên Hành",
+                    displayNameVi = "Quan Vân",
                     backgroundLayer = zhao.Value.backgroundLayer,
                     foregroundLayer = zhao.Value.foregroundLayer,
                     fullComposite = zhao.Value.fullComposite,

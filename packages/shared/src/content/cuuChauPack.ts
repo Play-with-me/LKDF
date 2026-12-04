@@ -202,318 +202,325 @@ export const CUU_CHAU_CARD_DISPLAY_BY_KEY: Readonly<
 > = {
   sat: {
     cardKey: 'sat',
-    nameVi: 'Kiếm Trảm',
+    nameVi: 'Đánh Chém',
     nameEn: 'Blade Strike',
     descriptionVi:
-      'Gây 1 sát thương cho 1 mục tiêu trong tầm đánh (mặc định 1 lần mỗi lượt hành động).',
+      'Vung kiếm chém 1 đối thủ trong tầm đánh, làm họ mất 1 máu. Mỗi lượt bình thường chỉ được đánh 1 lần.',
     descriptionEn:
       'Deal 1 damage to a target within attack range (once per action phase by default).',
   },
   thiem: {
     cardKey: 'thiem',
-    nameVi: 'Thân Pháp',
+    nameVi: 'Né Đòn',
     nameEn: 'Shadow Step',
     descriptionVi:
-      'Phản ứng né tránh đòn Kiếm Trảm hoặc Loạn Tiễn Xuyên Vân.',
+      'Lách mình né tránh một đòn Đánh Chém, Chém Xuyên Giáp hoặc Mưa Tên Bàn đang nhắm vào bạn.',
     descriptionEn:
       'Negate an incoming Blade Strike or Skyfall Volley.',
   },
   dao: {
     cardKey: 'dao',
-    nameVi: 'Hồi Xuân Đan',
+    nameVi: 'Thuốc Hồi Máu',
     nameEn: 'Elixir Pill',
     descriptionVi:
-      'Hồi 1 Sinh Lực cho bản thân trong lượt hoặc cứu 1 Sinh Lực cho người đang hấp hối.',
+      'Dùng trong lượt mình để tự hồi lại 1 máu. Khi có người vừa về 0 máu sắp bị loại, có thể dùng ngay để cứu họ giữ lại 1 máu.',
     descriptionEn:
       'Restore 1 HP on your turn or rescue a dying fighter with +1 HP.',
   },
   vo_trung_sinh_huu: {
     cardKey: 'vo_trung_sinh_huu',
-    nameVi: 'Tụ Khí Quyết',
+    nameVi: 'Rút 2 Lá',
     nameEn: 'Qi Surge',
-    descriptionVi: 'Vận khí rút ngay 2 lá bài từ chồng bài rút.',
+    descriptionVi:
+      'Bình tâm tính kế giữa trận, lập tức rút thêm 2 lá bài mới từ chồng bài rút.',
     descriptionEn: 'Channel inner Qi to immediately draw 2 cards.',
   },
   thuan_thu_khien_duong: {
     cardKey: 'thuan_thu_khien_duong',
-    nameVi: 'Thám Nang Thủ',
+    nameVi: 'Lấy Bài Gần',
     nameEn: 'Sleight of Hand',
     descriptionVi:
-      'Chiếm lấy 1 lá trên tay hoặc trang bị của mục tiêu ở khoảng cách 1.',
+      'Thừa lúc áp sát, đoạt lấy 1 lá bài bất kỳ (trên tay, trang bị hoặc đang chờ trước mặt) của đối thủ ngồi trong khoảng cách 1.',
     descriptionEn:
       'Take 1 card from the hand or gear of a target at distance 1.',
   },
   qua_ha_sai_cau: {
     cardKey: 'qua_ha_sai_cau',
-    nameVi: 'Phá Trận Chưởng',
+    nameVi: 'Phá Bỏ Bài',
     nameEn: 'Break Formation',
     descriptionVi:
-      'Hủy 1 lá trên tay hoặc trang bị của bất kỳ đối thủ nào.',
+      'Ra tay phá hủy 1 lá bài bất kỳ (trên tay, trang bị hoặc đang chờ trước mặt) của một đối thủ nào đó, không cần xét khoảng cách.',
     descriptionEn:
       'Discard 1 card from any opponent’s hand or gear.',
   },
   quyet_dau: {
     cardKey: 'quyet_dau',
-    nameVi: 'Sinh Tử Lôi Đài',
+    nameVi: 'Đấu Tay Đôi',
     nameEn: 'Trial by Combat',
     descriptionVi:
-      'Cùng mục tiêu lần lượt xuất Kiếm Trảm (mục tiêu ra trước); ai hụt chiêu chịu 1 sát thương.',
+      'Thách 1 đối thủ lên đài đấu tay đôi: hai bên thay phiên đánh ra Đánh Chém (đối phương ra đòn trước). Bên nào không đánh tiếp được sẽ mất 1 máu.',
     descriptionEn:
       'Both fighters alternate playing Blade Strikes (target starts); the first to stop takes 1 damage.',
   },
   ta_dao_sat_nhan: {
     cardKey: 'ta_dao_sat_nhan',
-    nameVi: 'Tá Kiếm Trảm Phong',
+    nameVi: 'Mượn Kiếm Đánh',
     nameEn: 'Borrowed Edge',
     descriptionVi:
-      'Ép người có binh khí xuất Kiếm Trảm vào mục tiêu trong tầm của họ, hoặc giao nộp binh khí.',
+      'Mượn tay kẻ đang cầm vũ khí, ép họ đánh 1 lá Đánh Chém vào mục tiêu trong tầm đánh của họ. Nếu họ không chịu đánh, vũ khí đó thuộc về bạn.',
     descriptionEn:
       'Force an armed fighter to strike a target in their range, or surrender their weapon to you.',
   },
   nam_man_nhap_xam: {
     cardKey: 'nam_man_nhap_xam',
-    nameVi: 'Vạn Kiếm Quy Tông',
+    nameVi: 'Loạn Kiếm Bàn',
     nameEn: 'Thousand Blades',
     descriptionVi:
-      'Tất cả đối thủ lần lượt xuất 1 Kiếm Trảm hoặc chịu 1 sát thương.',
+      'Tung lệnh muôn kiếm đồng loạt tấn công: mọi người chơi khác lần lượt phải đánh ra 1 Đánh Chém để chống đỡ, nếu không sẽ mất 1 máu.',
     descriptionEn:
       'Every other fighter must play 1 Blade Strike or suffer 1 damage.',
   },
   van_tien_te_phat: {
     cardKey: 'van_tien_te_phat',
-    nameVi: 'Loạn Tiễn Xuyên Vân',
+    nameVi: 'Mưa Tên Bàn',
     nameEn: 'Skyfall Volley',
     descriptionVi:
-      'Tất cả đối thủ lần lượt xuất 1 Thân Pháp hoặc chịu 1 sát thương.',
+      'Lệnh bắn mưa tên khắp chiến trường: mọi người chơi khác lần lượt phải đánh ra 1 Né Đòn để tránh, nếu không sẽ mất 1 máu.',
     descriptionEn:
       'Every other fighter must play 1 Shadow Step or suffer 1 damage.',
   },
   dao_vien_ket_nghia: {
     cardKey: 'dao_vien_ket_nghia',
-    nameVi: 'Hội Minh Tụ Nghĩa',
+    nameVi: 'Hồi Máu Cả Bàn',
     nameEn: 'Sect Banquet',
     descriptionVi:
-      'Toàn bộ cao thủ còn sống trên bàn đều hồi 1 Sinh Lực (nếu chưa đầy).',
+      'Nâng chén kết nghĩa giữa ba quân: tất cả mọi người còn sống mà chưa đầy máu đều được hồi 1 máu.',
     descriptionEn: 'All living fighters restore 1 HP (if wounded).',
   },
   ngu_coc_phong_dang: {
     cardKey: 'ngu_coc_phong_dang',
-    nameVi: 'Thiên Bảo Xuất Thế',
+    nameVi: 'Mở Kho Chia Bài',
     nameEn: 'Vault of Relics',
     descriptionVi:
-      'Lật mở số lá bằng sĩ số còn sống; từng người theo vòng chọn lấy 1 lá.',
+      'Mở kho báu lật số lá bài bằng số người đang còn sống trên bàn. Tính từ bạn theo vòng, mỗi người lần lượt chọn lấy 1 lá.',
     descriptionEn:
       'Reveal cards equal to living fighters; each takes 1 card in turn order.',
   },
   vo_giai_kha_kich: {
     cardKey: 'vo_giai_kha_kich',
-    nameVi: 'Hóa Giải Chân Khí',
+    nameVi: 'Chặn Mưu Kế',
     nameEn: 'Qi Negation',
     descriptionVi:
-      'Triệt tiêu hiệu lực của một bí kíp sắp phát động (hoặc một lá Hóa Giải khác).',
+      'Nhìn thấu mưu kế để xóa bỏ tác dụng của 1 lá Cẩm Nang (hoặc Cẩm Nang Chờ) sắp phát huy, hay chặn đứng 1 lá Chặn Mưu Kế khác.',
     descriptionEn:
       'Cancel the effect of an active technique scroll before it resolves.',
   },
   lac_bat_tu_thuc: {
     cardKey: 'lac_bat_tu_thuc',
-    nameVi: 'Điểm Huyệt Phong Mạch',
+    nameVi: 'Bùa Khóa Lượt',
     nameEn: 'Acupoint Seal',
     descriptionVi:
-      'Đặt lên vùng phán xét đối thủ: đầu lượt phán xét không ra chất Cơ sẽ bị mất pha hành động.',
+      'Đặt bùa cản trở trước mặt 1 đối thủ. Tới đầu lượt họ phải lật 1 lá kiểm tra: nếu không ra chất Cơ thì bị khóa chân, mất luôn pha đánh bài lượt đó.',
     descriptionEn:
       'Delayed seal: on the target’s judgment check, unless Heart is revealed, they skip their action phase.',
   },
   thiem_dien: {
     cardKey: 'thiem_dien',
-    nameVi: 'Thiên Lôi Kiếp',
+    nameVi: 'Bùa Sấm Sét',
     nameEn: 'Sky Tribulation',
     descriptionVi:
-      'Đầu lượt phán xét ra Bích 2–9 chịu 3 lôi sát thương; trượt thì chuyển sang người kế tiếp.',
+      'Đặt bùa sấm sét chờ ở đầu lượt. Tới lượt ai, người đó phải lật 1 lá kiểm tra: nếu trúng từ 2 đến 9 Bích sẽ bị sét đánh mất 3 máu; nếu bình yên, bùa chuyển sang người kế tiếp.',
     descriptionEn:
       'Delayed seal: Spade 2–9 deals 3 lightning damage; otherwise passes clockwise.',
   },
   gia_cat_lien_no: {
     cardKey: 'gia_cat_lien_no',
-    nameVi: 'Liên Hoàn Nỏ',
+    nameVi: 'Nỏ Liên Thanh',
     nameEn: 'Repeating Crossbow',
     descriptionVi:
-      'Tầm đánh 1: Trong pha hành động, xuất Kiếm Trảm không giới hạn số lần.',
+      'Tầm đánh 1. Nỏ bắn liên thanh cho phép bạn đánh ra bao nhiêu Đánh Chém tùy thích trong một lượt.',
     descriptionEn:
       'Range 1: You may play unlimited Blade Strikes during your action phase.',
   },
   tu_hung_song_co_kiem: {
     cardKey: 'tu_hung_song_co_kiem',
-    nameVi: 'Hàn Tâm Song Kiếm',
+    nameVi: 'Song Kiếm Băng',
     nameEn: 'Frostheart Twinblades',
     descriptionVi:
-      'Tầm đánh 2: Khi Kiếm Trảm mục tiêu khác giới, họ chọn bỏ 1 lá trên tay hoặc cho bạn rút 1 lá.',
+      'Tầm đánh 2. Khi bạn dùng Đánh Chém nhắm vào đối thủ khác giới, họ phải chọn tự bỏ 1 lá trên tay hoặc để bạn rút thêm 1 lá.',
     descriptionEn:
       'Range 2: When striking an opposite-gender target, they discard 1 hand card or let you draw 1.',
   },
   thanh_cong_kiem: {
     cardKey: 'thanh_cong_kiem',
-    nameVi: 'Thanh Phong Kiếm',
+    nameVi: 'Kiếm Xuyên Giáp',
     nameEn: 'Azure Wind Blade',
     descriptionVi:
-      'Tầm đánh 2: Khi xuất Kiếm Trảm, xuyên phá toàn bộ hiệu ứng hộ giáp của mục tiêu.',
+      'Tầm đánh 2. Đòn Đánh Chém của bạn chém xuyên qua mọi loại giáp mà đối thủ đang mặc.',
     descriptionEn:
       'Range 2: Your Blade Strikes ignore the target’s equipped armor.',
   },
   han_bang_kiem: {
     cardKey: 'han_bang_kiem',
-    nameVi: 'Băng Phách Kiếm',
+    nameVi: 'Kiếm Hủy Bài',
     nameEn: 'Glacial Fang',
     descriptionVi:
-      'Tầm đánh 2: Khi Kiếm Trảm gây sát thương trúng mục tiêu có bài, có thể hủy tối đa 2 lá của họ thay cho sát thương.',
+      'Tầm đánh 2. Khi Đánh Chém sắp làm đối thủ mất máu, nếu họ còn bài, bạn có thể bỏ qua sát thương để hủy tối đa 2 lá trên tay hoặc trang bị của họ.',
     descriptionEn:
       'Range 2: Prevent strike damage to discard up to 2 cards from the target instead.',
   },
   thanh_long_yen_nguyet_dao: {
     cardKey: 'thanh_long_yen_nguyet_dao',
-    nameVi: 'Huyền Long Đao',
+    nameVi: 'Đao Đánh Tiếp',
     nameEn: 'Obsidian Dragon Sabre',
     descriptionVi:
-      'Tầm đánh 3: Khi Kiếm Trảm bị Thân Pháp né được, được đánh tiếp 1 Kiếm Trảm khác vào mục tiêu đó.',
+      'Tầm đánh 3. Đao pháp nối liền không dứt: hễ Đánh Chém vừa bị tránh bằng Né Đòn, bạn được chém tiếp ngay 1 Đánh Chém nữa vào chính kẻ đó.',
     descriptionEn:
       'Range 3: When your Blade Strike is evaded, you may immediately follow up with another Blade Strike.',
   },
   truong_bat_xa_mau: {
     cardKey: 'truong_bat_xa_mau',
-    nameVi: 'Xà Ảnh Mâu',
+    nameVi: 'Thương Gộp Bài',
     nameEn: 'Serpent Pike',
     descriptionVi:
-      'Tầm đánh 3: Hợp 2 lá bất kỳ trên tay thành 1 Kiếm Trảm.',
+      'Tầm đánh 3. Gộp 2 lá bài bất kỳ trên tay để tung ra như 1 lá Đánh Chém bình thường.',
     descriptionEn:
       'Range 3: Discard any 2 hand cards as a virtual Blade Strike.',
   },
   quan_thach_phu: {
     cardKey: 'quan_thach_phu',
-    nameVi: 'Phá Sơn Phủ',
+    nameVi: 'Rìu Ép Trúng',
     nameEn: 'Mountain Cleaver',
     descriptionVi:
-      'Tầm đánh 3: Khi Kiếm Trảm bị né, bỏ thêm 2 lá khác để ép đòn đánh trúng mục tiêu.',
+      'Tầm đánh 3. Khi Đánh Chém bị đối thủ tránh được, bạn có thể bỏ đi 2 lá bài khác để ép đòn đánh đó vẫn trúng đích.',
     descriptionEn:
       'Range 3: Discard 2 other cards when evaded to force the Blade Strike to hit.',
   },
   phuong_thien_hoa_kich: {
     cardKey: 'phuong_thien_hoa_kich',
-    nameVi: 'Cửu Thiên Họa Kích',
+    nameVi: 'Kích Đánh 3 Người',
     nameEn: 'Nine-Heavens Halberd',
     descriptionVi:
-      'Tầm đánh 4: Khi lá Kiếm Trảm là lá cuối cùng trên tay, chọn tối đa 3 mục tiêu.',
+      'Tầm đánh 4. Khi đánh lá Đánh Chém làm lá cuối cùng trên tay, bạn được chỉ định tối đa 3 đối thủ cùng lúc làm mục tiêu.',
     descriptionEn:
       'Range 4: When your last hand card is a Blade Strike, target up to 3 fighters.',
   },
   ky_lan_cung: {
     cardKey: 'ky_lan_cung',
-    nameVi: 'Linh Điểu Cung',
+    nameVi: 'Cung Bắn Ngựa',
     nameEn: 'Spiritwing Bow',
     descriptionVi:
-      'Tầm đánh 5: Khi Kiếm Trảm gây sát thương, có thể hủy 1 khinh công (+1 hoặc -1) của mục tiêu.',
+      'Tầm đánh 5. Khi đòn Đánh Chém trúng đích, bạn có thể bắn bỏ 1 trang bị Ngựa Thủ +1 hoặc Ngựa Công -1 mà đối phương đang mang.',
     descriptionEn:
       'Range 5: On Blade Strike damage, discard 1 distance mount/footwork gear from the target.',
   },
   bat_quai_tran: {
     cardKey: 'bat_quai_tran',
-    nameVi: 'Bát Quái Y',
+    nameVi: 'Áo Né Tự Động',
     nameEn: 'Bagua Vestment',
     descriptionVi:
-      'Khi cần dùng Thân Pháp, có thể phán xét: ra chất Đỏ coi như đã xuất Thân Pháp.',
+      'Mỗi khi cần đánh ra Né Đòn để tránh, bạn được lật 1 lá kiểm tra: hễ ra chất Đỏ (Cơ hoặc Rô) thì xem như đã tránh thành công.',
     descriptionEn:
       'When asked for Shadow Step, reveal top deck card: Red counts as a valid Shadow Step.',
   },
   nhan_vuong_thuan: {
     cardKey: 'nhan_vuong_thuan',
-    nameVi: 'Huyền Thiết Thuẫn',
+    nameVi: 'Khiên Chắn Đen',
     nameEn: 'Obsidian Aegis',
     descriptionVi:
-      'Hóa giải hoàn toàn mọi lá Kiếm Trảm màu Đen (Bích/Chuồn) nhắm vào bạn.',
+      'Khiên sắt nặng nghìn cân: chắn đứng hoàn toàn mọi lá Đánh Chém màu Đen (Bích hoặc Chuồn) nhắm vào bạn.',
     descriptionEn: 'Black Blade Strikes (Spade/Club) have no effect on you.',
   },
   pha_giap_tram: {
     cardKey: 'pha_giap_tram',
-    nameVi: 'Phá Giáp Trảm',
+    nameVi: 'Chém Xuyên Giáp',
     nameEn: 'Armor-Piercing Strike',
     descriptionVi:
-      'Đòn Sát đặc biệt (dùng chung giới hạn 1 lần/lượt): Bỏ qua Giáp mục tiêu và rút 1 lá nếu trúng đòn.',
+      'Chém thẳng xuyên qua giáp địch, gây 1 sát thương và cho bạn rút thêm 1 lá nếu đánh trúng. Tính chung giới hạn 1 lượt đánh cùng với Đánh Chém.',
     descriptionEn:
       'Special Strike (shares 1/turn limit): Ignores equipped Armor and draws 1 card on hit.',
   },
   chan_khi_ho_the: {
     cardKey: 'chan_khi_ho_the',
-    nameVi: 'Chân Khí Hộ Thể',
+    nameVi: 'Dưỡng Sức Hồi Máu',
     nameEn: 'Qi Ward',
     descriptionVi:
-      'Nếu đang mất máu: Hồi 1 Sinh Lực và rút 1 lá. Nếu đầy máu: Rút 2 lá.',
+      'Dưỡng sức giữa trận: nếu bạn đang mất máu thì hồi 1 máu và rút 1 lá; nếu máu vẫn đang đầy thì rút ngay 2 lá.',
     descriptionEn:
       'If wounded: Restore 1 HP and draw 1 card. If at full HP: Draw 2 cards.',
   },
   kinh_loi_chan: {
     cardKey: 'kinh_loi_chan',
-    nameVi: 'Kinh Lôi Chấn',
+    nameVi: 'Đòn Sét Đánh',
     nameEn: 'Thunderclap Pulse',
     descriptionVi:
-      'Chọn 1 đối thủ: Nếu trên tay họ còn ≤ 1 lá thì gây 1 sát thương; ngược lại hủy 1 lá của họ.',
+      'Giáng đòn phủ đầu vào 1 đối thủ: nếu trên tay họ còn tối đa 1 lá thì mất 1 máu; nếu cầm nhiều hơn thì buộc phải bỏ đi 1 lá trên tay.',
     descriptionEn:
       'Target 1 opponent: Deal 1 damage if they hold ≤ 1 hand card; otherwise discard 1 card from them.',
   },
   hoan_anh_giap: {
     cardKey: 'hoan_anh_giap',
-    nameVi: 'Huyễn Ảnh Giáp',
+    nameVi: 'Giáp Giảm Sát Thương',
     nameEn: 'Mirage Cloak',
     descriptionVi:
-      'Giáp: Mọi sát thương đơn lẻ lớn hơn 1 nhắm vào bạn đều giảm xuống còn 1.',
+      'Mỗi khi bạn trúng một đòn đánh gây từ 2 sát thương trở lên, giáp hộ thể giảm nhẹ lại để bạn chỉ mất tối đa 1 máu.',
     descriptionEn: 'Armor: Any single hit dealing more than 1 damage to you is reduced to 1.',
   },
   tu_khi_hoan: {
     cardKey: 'tu_khi_hoan',
-    nameVi: 'Tụ Khí Hoàn',
+    nameVi: 'Vòng Rút Bù',
     nameEn: 'Spirit Resonance Ring',
     descriptionVi:
-      'Tầm đánh 2: Khi Kiếm Trảm hoặc Phá Giáp Trảm của bạn bị né tránh, rút ngay 1 lá bài.',
+      'Tầm đánh 2. Hễ đòn Đánh Chém hay Chém Xuyên Giáp của bạn bị đối thủ tránh được, bạn rút lại 1 lá để giữ thế.',
     descriptionEn:
       'Range 2: Whenever your Strike is dodged, draw 1 card.',
   },
   tuyet_anh: {
     cardKey: 'tuyet_anh',
-    nameVi: 'Đạp Tuyết Vô Ngân',
+    nameVi: 'Ngựa Tuyết Trắng',
     nameEn: 'Snowstep Boots',
-    descriptionVi: 'Khinh công +1: Khoảng cách từ kẻ địch tới bạn tăng thêm +1.',
+    descriptionVi:
+      'Chiến mã phóng nhanh như tuyết bay: mọi đối thủ muốn vươn tới đánh bạn đều bị tính khoảng cách xa thêm 1 ghế.',
     descriptionEn: 'Defensive Footwork (+1): Others calculate +1 distance to you.',
   },
   dich_lo: {
     cardKey: 'dich_lo',
-    nameVi: 'Lăng Ba Vi Bộ',
+    nameVi: 'Ngựa Lướt Nước',
     nameEn: 'Mistwalk Scroll',
-    descriptionVi: 'Khinh công +1: Khoảng cách từ kẻ địch tới bạn tăng thêm +1.',
+    descriptionVi:
+      'Chiến mã phi nước đại qua sóng: mọi đối thủ muốn nhắm vào bạn đều bị tính khoảng cách xa thêm 1 ghế.',
     descriptionEn: 'Defensive Footwork (+1): Others calculate +1 distance to you.',
   },
   trao_hoang_phi_dien: {
     cardKey: 'trao_hoang_phi_dien',
-    nameVi: 'Ngự Phong Hài',
+    nameVi: 'Ngựa Cưỡi Gió',
     nameEn: 'Windrider Boots',
-    descriptionVi: 'Khinh công +1: Khoảng cách từ kẻ địch tới bạn tăng thêm +1.',
+    descriptionVi:
+      'Tuấn mã nhẹ tựa làn gió: mọi đối thủ muốn tấn công bạn đều bị tính khoảng cách xa thêm 1 ghế.',
     descriptionEn: 'Defensive Footwork (+1): Others calculate +1 distance to you.',
   },
   xich_tho: {
     cardKey: 'xich_tho',
-    nameVi: 'Truy Ảnh Hài',
+    nameVi: 'Ngựa Đuổi Bóng',
     nameEn: 'Shadowchase Boots',
-    descriptionVi: 'Thân pháp -1: Khoảng cách từ bạn tới mọi đối thủ giảm đi 1.',
+    descriptionVi:
+      'Tuấn mã chạy nhanh như đuổi bóng: khoảng cách từ bạn vươn tới mọi đối thủ đều rút ngắn đi 1 ghế.',
     descriptionEn: 'Offensive Footwork (-1): Distance from you to others decreases by 1.',
   },
   dai_uyen: {
     cardKey: 'dai_uyen',
-    nameVi: 'Xích Diễm Câu',
+    nameVi: 'Ngựa Lửa Đỏ',
     nameEn: 'Flamewind Steed',
-    descriptionVi: 'Thân pháp -1: Khoảng cách từ bạn tới mọi đối thủ giảm đi 1.',
+    descriptionVi:
+      'Chiến mã lao đi như ngọn lửa: khoảng cách từ bạn vươn tới mọi đối thủ đều rút ngắn đi 1 ghế.',
     descriptionEn: 'Offensive Footwork (-1): Distance from you to others decreases by 1.',
   },
   tu_tinh: {
     cardKey: 'tu_tinh',
-    nameVi: 'Huyền Lôi Tuấn',
+    nameVi: 'Ngựa Sấm Đen',
     nameEn: 'Thunderstride Steed',
-    descriptionVi: 'Thân pháp -1: Khoảng cách từ bạn tới mọi đối thủ giảm đi 1.',
+    descriptionVi:
+      'Tuấn mã phi nhanh tựa tia chớp: khoảng cách từ bạn vươn tới mọi đối thủ đều rút ngắn đi 1 ghế.',
     descriptionEn: 'Offensive Footwork (-1): Distance from you to others decreases by 1.',
   },
 };
@@ -543,7 +550,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'lam_thanh_vu',
     legacySlotId: 'liu_bei',
-    nameVi: 'Lâm Thanh Vũ',
+    nameVi: 'Lưu Huyền',
     nameEn: 'Lin Qingyu',
     faction: 'THANH_VAN',
     factionLabelVi: 'Thanh Vân',
@@ -557,7 +564,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Thanh Vân Độ',
         nameEn: 'Cloud Favor',
         descriptionVi:
-          'Trong pha hành động, giao bài trên tay cho đồng đội; giao từ 2 lá hồi 1 Sinh Lực.',
+          'Trong lượt đánh, giao bài trên tay chia cho đồng đội; mỗi lượt hễ giao đủ từ 2 lá trở lên sẽ tự hồi 1 máu.',
         descriptionEn:
           'Give hand cards to allies during your action phase; giving 2+ cards restores 1 HP.',
       },
@@ -566,7 +573,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Vân Lệnh',
         nameEn: 'Cloud Decree',
         descriptionVi:
-          'Kỹ năng Minh Chủ: Khi cần xuất Kiếm Trảm, đồng môn Thanh Vân có thể xuất thay; nhận thêm +1 rút khi HP ≤ 2.',
+          'Kỹ năng Minh Chủ: Khi bạn cần đánh ra Đánh Chém, các đồng môn phe Thanh Vân có thể đánh giúp. Nếu còn từ 2 máu trở xuống, mỗi pha rút bài bạn được rút thêm 1 lá.',
         descriptionEn:
           'Sovereign Skill: Azure Cloud allies may answer Blade Strike calls; draw +1 card when HP ≤ 2.',
         isLordSkill: true,
@@ -576,7 +583,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'trieu_thien_hanh',
     legacySlotId: 'guan_yu',
-    nameVi: 'Triệu Thiên Hành',
+    nameVi: 'Quan Vân',
     nameEn: 'Zhao Tianxing',
     faction: 'THANH_VAN',
     factionLabelVi: 'Thanh Vân',
@@ -590,7 +597,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Xích Khí Trảm',
         nameEn: 'Crimson Edge',
         descriptionVi:
-          'Dùng mọi lá Đỏ làm Kiếm Trảm; 1 lần/lượt khi Kiếm Trảm chất Đỏ đánh trúng, rút 1 lá.',
+          'Dùng mọi lá màu Đỏ để đánh như Đánh Chém. Mỗi lượt một lần, khi dùng Đánh Chém màu Đỏ chém trúng làm mất máu địch, bạn rút thêm 1 lá.',
         descriptionEn:
           'Treat any Red card as a Blade Strike; once per turn, draw 1 card when a Red Strike deals damage.',
       },
@@ -599,7 +606,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'loi_chan_son',
     legacySlotId: 'zhang_fei',
-    nameVi: 'Lôi Chấn Sơn',
+    nameVi: 'Trương Mãnh',
     nameEn: 'Lei Zhenshan',
     faction: 'THANH_VAN',
     factionLabelVi: 'Thanh Vân',
@@ -613,7 +620,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Cuồng Lôi Bộ',
         nameEn: 'Thunder Rush',
         descriptionVi:
-          'Trong lượt đánh, xuất Kiếm Trảm không giới hạn và luôn giảm 1 khoảng cách tới mục tiêu (4 HP).',
+          'Trong lượt đánh, bạn được xuất Đánh Chém không giới hạn số lần, và luôn rút ngắn 1 khoảng cách khi nhắm tới mục tiêu.',
         descriptionEn:
           'Play unlimited Blade Strikes and gain -1 offensive distance permanently (4 HP).',
       },
@@ -622,7 +629,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'tham_tinh_ha',
     legacySlotId: 'zhuge_liang',
-    nameVi: 'Thẩm Tinh Hà',
+    nameVi: 'Gia Cát Minh',
     nameEn: 'Shen Xinghe',
     faction: 'THANH_VAN',
     factionLabelVi: 'Thanh Vân',
@@ -636,7 +643,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Tinh Bàn Đạo',
         nameEn: 'Astral Chart',
         descriptionVi:
-          'Đầu lượt xem tối đa 5 lá đỉnh bài rút để xếp lại; giới hạn giữ bài tăng +1.',
+          'Đầu lượt được xem tối đa 5 lá trên cùng chồng bài rút để xếp lại lên đầu hoặc xuống đáy; ngoài ra được giữ thêm 1 lá cuối lượt.',
         descriptionEn:
           'Arrange up to 5 top deck cards at turn start; gain +1 maximum hand limit.',
       },
@@ -645,7 +652,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Vô Ngã Cảnh',
         nameEn: 'Empty Mind',
         descriptionVi:
-          'Khi tay trống, miễn nhiễm Kiếm Trảm, Phá Giáp Trảm, Sinh Tử Lôi Đài và Kinh Lôi Chấn.',
+          'Khi trên tay không còn lá bài nào, đối phương không thể dùng Đánh Chém, Chém Xuyên Giáp, Đấu Tay Đôi hay Đòn Sét Đánh nhắm vào bạn.',
         descriptionEn:
           'While empty-handed, cannot be targeted by Blade Strike, Armor-Piercing Strike, Trial by Combat, or Thunderclap Pulse.',
       },
@@ -654,7 +661,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'bach_ngoc_thanh',
     legacySlotId: 'zhao_yun',
-    nameVi: 'Bạch Ngọc Thành',
+    nameVi: 'Triệu Long',
     nameEn: 'Bai Yucheng',
     faction: 'THANH_VAN',
     factionLabelVi: 'Thanh Vân',
@@ -668,7 +675,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Du Long Thế',
         nameEn: 'Dragon Stance',
         descriptionVi:
-          'Dùng Kiếm Trảm như Thân Pháp và ngược lại; khi né ngoài lượt nếu tay còn ≤ 2 lá, rút 1 lá.',
+          'Đánh Đánh Chém thay cho Né Đòn và ngược lại. Khi dùng cách này để tránh đòn ngoài lượt mình mà trên tay còn tối đa 2 lá, bạn rút thêm 1 lá.',
         descriptionEn:
           'Swap Blade Strike and Shadow Step; when dodging out-of-turn with ≤ 2 cards left, draw 1 card.',
       },
@@ -677,7 +684,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'khuong_vo_ta',
     legacySlotId: 'ma_chao',
-    nameVi: 'Khương Vô Tà',
+    nameVi: 'Mã Khởi',
     nameEn: 'Jiang Wuxie',
     faction: 'THANH_VAN',
     factionLabelVi: 'Thanh Vân',
@@ -690,7 +697,8 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         id: 'ma_shu',
         nameVi: 'Truy Phong Ảnh',
         nameEn: 'Gale Stride',
-        descriptionVi: 'Khoảng cách từ bạn tới mọi đối thủ giảm 1.',
+        descriptionVi:
+          'Khoảng cách từ bạn vươn tới mọi đối thủ luôn rút ngắn đi 1 ghế.',
         descriptionEn: 'Distance from you to every other fighter is reduced by 1.',
       },
       {
@@ -698,7 +706,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Phá Phong Quyết',
         nameEn: 'Gale Breaker',
         descriptionVi:
-          'Khi xuất Kiếm Trảm, có thể phán xét: ra Đỏ khiến mục tiêu không thể né; ra Đen rút bù 1 lá.',
+          'Khi vừa tung Đánh Chém, bạn có thể lật 1 lá kiểm tra: nếu ra màu Đỏ, đối phương không thể tránh; nếu ra màu Đen, bạn rút bù 1 lá.',
         descriptionEn:
           'When Striking, judge top card: Red locks out dodging; Black draws 1 card in compensation.',
       },
@@ -707,7 +715,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'to_mong_dao',
     legacySlotId: 'huang_yue_ying',
-    nameVi: 'Tô Mộng Dao',
+    nameVi: 'Hoàng Nguyệt',
     nameEn: 'Su Mengyao',
     faction: 'THANH_VAN',
     factionLabelVi: 'Thanh Vân',
@@ -721,7 +729,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Linh Tê Quyết',
         nameEn: 'Arcane Insight',
         descriptionVi:
-          'Mỗi khi thi triển bí kíp, rút ngay 1 lá; có trang bị thì pha Rút bài rút thêm +1.',
+          'Mỗi khi đánh ra một lá Cẩm Nang Thường, bạn rút ngay 1 lá. Khi đang mang trang bị, mỗi pha rút bài được rút thêm 1 lá.',
         descriptionEn:
           'Draw 1 card whenever playing a scroll; draw +1 extra card when geared.',
       },
@@ -729,7 +737,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         id: 'qi_cai',
         nameVi: 'Thiên Cơ Thuật',
         nameEn: 'Unbound Craft',
-        descriptionVi: 'Dùng bí kíp không bị giới hạn khoảng cách.',
+        descriptionVi: 'Mọi lá Cẩm Nang bạn dùng đều bỏ qua giới hạn khoảng cách.',
         descriptionEn: 'Scrolls ignore distance limits.',
       },
     ],
@@ -739,7 +747,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'han_thiet_phong',
     legacySlotId: 'cao_cao',
-    nameVi: 'Hàn Thiết Phong',
+    nameVi: 'Tào Mạnh',
     nameEn: 'Han Tiefeng',
     faction: 'HUYEN_THIET',
     factionLabelVi: 'Huyền Thiết',
@@ -753,7 +761,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Thiết Huyết Phản',
         nameEn: 'Iron Recoil',
         descriptionVi:
-          'Sau khi chịu sát thương từ một lá bài, thu lấy lá gây sát thương và rút thêm 1 lá.',
+          'Mỗi khi mất máu từ đòn bài của người khác, bạn thu lấy chính lá bài vừa gây hại đó vào tay và rút thêm 1 lá.',
         descriptionEn:
           'After taking card damage, claim the damaging card and draw 1 extra card.',
       },
@@ -762,7 +770,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Huyền Giáp Vệ',
         nameEn: 'Iron Bastion',
         descriptionVi:
-          'Kỹ năng Minh Chủ: Khi cần Thân Pháp, đồng môn Huyền Thiết có thể xuất thay.',
+          'Kỹ năng Minh Chủ: Khi bạn cần đánh Né Đòn để tránh đòn, các đồng môn phe Huyền Thiết có thể đánh giúp.',
         descriptionEn:
           'Sovereign Skill: Obsidian Iron allies may answer Shadow Step calls for you.',
         isLordSkill: true,
@@ -772,7 +780,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'co_huyen_co',
     legacySlotId: 'si_ma_yi',
-    nameVi: 'Cố Huyền Cơ',
+    nameVi: 'Tư Mã Huyền',
     nameEn: 'Gu Xuanji',
     faction: 'HUYEN_THIET',
     factionLabelVi: 'Huyền Thiết',
@@ -785,7 +793,8 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         id: 'fan_kui',
         nameVi: 'Ám Đoạt Ấn',
         nameEn: 'Backlash Seal',
-        descriptionVi: 'Khi chịu sát thương, có thể rút 1 lá của kẻ gây thương.',
+        descriptionVi:
+          'Mỗi khi bị mất máu, bạn có thể lấy 1 lá bài từ kẻ vừa gây sát thương.',
         descriptionEn: 'After taking damage, claim 1 card from the damage source.',
       },
       {
@@ -793,7 +802,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Nghịch Mệnh Phù',
         nameEn: 'Fate Reversal',
         descriptionVi:
-          'Trước khi lá phán xét có hiệu lực, đánh 1 lá trên tay thay thế rồi rút 1 lá.',
+          'Trước khi một lá bài kiểm tra của ai đó có hiệu lực, bạn có thể đánh 1 lá trên tay xuống thay thế kết quả rồi rút lại 1 lá.',
         descriptionEn:
           'Replace any pending judgment card with a hand card, then draw 1 card.',
       },
@@ -802,7 +811,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'nghiem_cuong',
     legacySlotId: 'xia_hou_dun',
-    nameVi: 'Nghiêm Cương',
+    nameVi: 'Hạ Hầu Cương',
     nameEn: 'Yan Gang',
     faction: 'HUYEN_THIET',
     factionLabelVi: 'Huyền Thiết',
@@ -816,7 +825,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Bất Khuất Hồn',
         nameEn: 'Unyielding Will',
         descriptionVi:
-          'Khi chịu thương, phán xét: khác Cơ buộc đối thủ bỏ 2 lá hoặc mất 1 máu; ra Cơ rút 1 lá. Khi bị thương, +1 giữ bài.',
+          'Mỗi khi mất máu vì đòn đánh, lật 1 lá kiểm tra: nếu không ra chất Cơ, ép kẻ ra đòn chọn bỏ 2 lá trên tay hoặc tự mất 1 máu; nếu ra chất Cơ, bạn rút 1 lá. Khi đang mất máu, bạn được giữ thêm 1 lá cuối lượt.',
         descriptionEn:
           'On damage, judge: non-Heart forces 2 discards or 1 damage; Heart draws 1 card. +1 hand limit while wounded.',
       },
@@ -825,7 +834,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'truong_huy_dieu',
     legacySlotId: 'zhang_liao',
-    nameVi: 'Trương Huy Diệu',
+    nameVi: 'Trương Viễn',
     nameEn: 'Zhang Huiyao',
     faction: 'HUYEN_THIET',
     factionLabelVi: 'Huyền Thiết',
@@ -839,7 +848,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Kỳ Tập Đạo',
         nameEn: 'Night Raid',
         descriptionVi:
-          'Ở pha Rút bài, có thể bỏ rút để đoạt 1 lá trên tay tối đa 2 đối thủ; giảm 1 tầm công và cuối lượt nếu tay còn ≤ 1 lá thì rút 1 lá.',
+          'Ở pha rút bài, có thể không rút từ chồng bài mà lấy trực tiếp mỗi người 1 lá trên tay của tối đa 2 đối thủ. Bạn luôn rút ngắn 1 khoảng cách khi tấn công, và cuối lượt nếu còn tối đa 1 lá trên tay thì rút thêm 1 lá.',
         descriptionEn:
           'Replace your draw phase to snatch 1 card each from up to 2 fighters; -1 offensive distance, and draw 1 card at turn end if holding ≤ 1 hand card.',
       },
@@ -848,7 +857,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'thach_pha_thien',
     legacySlotId: 'xu_chu',
-    nameVi: 'Thạch Phá Thiên',
+    nameVi: 'Hứa Hổ',
     nameEn: 'Shi Potian',
     faction: 'HUYEN_THIET',
     factionLabelVi: 'Huyền Thiết',
@@ -862,7 +871,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Bá Thể Phá',
         nameEn: 'Shattering Might',
         descriptionVi:
-          'Rút ít đi 1 lá để Kiếm Trảm, Phá Giáp Trảm và Lôi Đài tăng +1 sát thương, đồng thời giảm 1 khoảng cách trong lượt.',
+          'Ở pha rút bài, có thể chịu rút ít đi 1 lá để đổi lấy sức mạnh trong lượt: mọi đòn Đánh Chém, Chém Xuyên Giáp và Đấu Tay Đôi của bạn đều gây thêm 1 sát thương, đồng thời khoảng cách tới địch giảm 1.',
         descriptionEn:
           'Draw 1 fewer card to gain +1 Strike/Trial damage and -1 offensive distance this turn.',
       },
@@ -871,7 +880,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'ly_tri_vi',
     legacySlotId: 'guo_jia',
-    nameVi: 'Lý Tri Vi',
+    nameVi: 'Quách Hiếu',
     nameEn: 'Li Zhiwei',
     faction: 'HUYEN_THIET',
     factionLabelVi: 'Huyền Thiết',
@@ -885,7 +894,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Thiên Mệnh Thu',
         nameEn: 'Omen Harvest',
         descriptionVi:
-          'Thu lá phán xét khi có hiệu lực; giới hạn giữ bài +1; cuối lượt nếu bị thương và tay ≤ 1 lá, rút 1 lá.',
+          'Lá bài kiểm tra của bạn sau khi xong việc được thu thẳng về tay; bạn được giữ thêm 1 lá cuối lượt. Cuối lượt nếu đang mất máu và còn tối đa 1 lá trên tay, bạn rút thêm 1 lá.',
         descriptionEn:
           'Claim your resolved judgment card; +1 max hand limit; draw 1 at turn end if wounded and hand ≤ 1.',
       },
@@ -893,7 +902,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         id: 'yi_ji',
         nameVi: 'Di Sách Quyết',
         nameEn: 'Parting Scroll',
-        descriptionVi: 'Mỗi khi mất 1 máu, rút 2 lá để tự giữ hoặc chia đồng đội.',
+        descriptionVi: 'Mỗi khi mất 1 máu, rút 2 lá bài mới để tự giữ lấy hoặc chia tùy ý cho đồng đội.',
         descriptionEn: 'When losing 1 HP, draw 2 cards and distribute them freely.',
       },
     ],
@@ -901,7 +910,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'thuy_u_linh',
     legacySlotId: 'zhen_ji',
-    nameVi: 'Thủy U Linh',
+    nameVi: 'Chân Linh',
     nameEn: 'Shui Youling',
     faction: 'HUYEN_THIET',
     factionLabelVi: 'Huyền Thiết',
@@ -915,7 +924,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Hàn Giang Ảnh',
         nameEn: 'Misty Reflection',
         descriptionVi:
-          'Đầu lượt phán xét liên tục: thu mọi lá Đen đến khi gặp chất Đỏ.',
+          'Đầu lượt được lật liên tiếp các lá bài kiểm tra: hễ ra màu Đen thì thu vào tay, lặp lại cho tới khi gặp lá màu Đỏ mới dừng.',
         descriptionEn:
           'At turn start, repeatedly judge and claim Black cards until a Red card appears.',
       },
@@ -924,7 +933,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Thủy Bộ Pháp',
         nameEn: 'Waterglide Step',
         descriptionVi:
-          'Dùng mọi lá Đen trên tay làm Thân Pháp; khi chưa mặc Giáp, khoảng cách phòng thủ tăng +1.',
+          'Ngoài lượt mình, mọi lá màu Đen trên tay đều dùng được thay Né Đòn. Khi chưa mặc giáp, đối thủ nhắm vào bạn bị tính khoảng cách xa thêm 1.',
         descriptionEn:
           'Play any Black hand card as Shadow Step; gain +1 defensive distance while wearing no Armor.',
       },
@@ -935,7 +944,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'viem_liet_vuong',
     legacySlotId: 'sun_quan',
-    nameVi: 'Viêm Liệt Vương',
+    nameVi: 'Tôn Trọng',
     nameEn: 'Yan Liewang',
     faction: 'XICH_DIEM',
     factionLabelVi: 'Xích Diễm',
@@ -949,7 +958,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Dung Luyện Quyết',
         nameEn: 'Forge Balance',
         descriptionVi:
-          '1 lần/lượt bỏ bất kỳ số lá nào và rút lại đúng bấy nhiêu lá; tay ≤ 1 rút thêm +1.',
+          'Mỗi lượt một lần, bỏ đi bao nhiêu lá bài tùy chọn để rút lại đúng bấy nhiêu lá mới; nếu trên tay còn tối đa 1 lá, rút thêm 1 lá.',
         descriptionEn:
           'Once per turn, discard any number of cards and draw that many; draw +1 if hand ≤ 1.',
       },
@@ -958,7 +967,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Xích Đan Cứu',
         nameEn: 'Crimson Succor',
         descriptionVi:
-          'Kỹ năng Minh Chủ: Khi đồng môn Xích Diễm dùng Hồi Xuân Đan cứu lúc hấp hối, hồi thêm +1 máu.',
+          'Kỹ năng Minh Chủ: Khi đồng môn phe Xích Diễm dùng Thuốc Hồi Máu cứu bạn lúc về 0 máu, bạn được hồi thêm 1 máu.',
         descriptionEn:
           'Sovereign Skill: Gain +1 bonus HP when rescued by a Crimson Flame ally.',
         isLordSkill: true,
@@ -968,7 +977,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'cam_da_sat',
     legacySlotId: 'gan_ning',
-    nameVi: 'Cam Dạ Sát',
+    nameVi: 'Cam Bá',
     nameEn: 'Gan Yesha',
     faction: 'XICH_DIEM',
     factionLabelVi: 'Xích Diễm',
@@ -982,7 +991,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Hắc Ảnh Phá',
         nameEn: 'Night Raid Break',
         descriptionVi:
-          'Dùng mọi lá Đen làm Phá Trận Chưởng; 1 lần/lượt khi dùng bí kíp còn ≤ 2 lá trên tay, rút 1 lá.',
+          'Dùng mọi lá màu Đen để đánh như Phá Bỏ Bài. Mỗi lượt một lần, sau khi dùng Cẩm Nang Thường mà trên tay còn tối đa 2 lá, bạn được rút thêm 1 lá.',
         descriptionEn:
           'Play any Black card as Break Formation; once per turn, draw 1 card if a scroll leaves ≤ 2 hand cards.',
       },
@@ -991,7 +1000,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'luc_tram_an',
     legacySlotId: 'lu_meng',
-    nameVi: 'Lục Trầm Ẩn',
+    nameVi: 'Lữ Minh',
     nameEn: 'Lu Chenyin',
     faction: 'XICH_DIEM',
     factionLabelVi: 'Xích Diễm',
@@ -1005,7 +1014,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Tĩnh Tâm Thủ',
         nameEn: 'Stillness Guard',
         descriptionVi:
-          'Nếu không xuất Kiếm Trảm trong lượt, được bỏ qua pha Bỏ bài và rút 1 lá cuối lượt.',
+          'Nếu trong lượt đánh bạn không dùng bất kỳ lá Đánh Chém nào, cuối lượt được giữ lại toàn bộ bài trên tay không cần bỏ, đồng thời rút thêm 1 lá.',
         descriptionEn:
           'If you played no Blade Strike this turn, skip discard phase and draw 1 card at turn end.',
       },
@@ -1014,7 +1023,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'hoang_bat_dich',
     legacySlotId: 'huang_gai',
-    nameVi: 'Hoàng Bất Dịch',
+    nameVi: 'Hoàng Phúc',
     nameEn: 'Huang Buyi',
     faction: 'XICH_DIEM',
     factionLabelVi: 'Xích Diễm',
@@ -1028,7 +1037,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Phần Tâm Quyết',
         nameEn: 'Scorched Oath',
         descriptionVi:
-          'Trong pha hành động, tự mất 1 Sinh Lực để rút 2 lá; lần đầu/lượt tăng +1 lượt Kiếm Trảm; khi HP ≤ 2, +1 giữ bài.',
+          'Trong lượt đánh, tự hy sinh 1 máu để rút ngay 2 lá bài. Lần đầu dùng chiêu này mỗi lượt giúp bạn được đánh thêm 1 Đánh Chém; khi còn từ 2 máu trở xuống, bạn được giữ thêm 1 lá cuối lượt.',
         descriptionEn:
           'Lose 1 HP to draw 2 cards; first use each turn grants +1 Strike limit; +1 hand limit when HP ≤ 2.',
       },
@@ -1037,7 +1046,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'tieu_viem_lang',
     legacySlotId: 'zhou_yu',
-    nameVi: 'Tiêu Viêm Lãng',
+    nameVi: 'Chu Cẩn',
     nameEn: 'Xiao Yanlang',
     faction: 'XICH_DIEM',
     factionLabelVi: 'Xích Diễm',
@@ -1050,7 +1059,8 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         id: 'ying_zi',
         nameVi: 'Liệt Diễm Huy',
         nameEn: 'Blaze Genius',
-        descriptionVi: 'Ở pha Rút bài rút thêm +1 lá; giới hạn giữ bài tăng +1.',
+        descriptionVi:
+          'Ở mỗi pha rút bài, bạn được rút thêm 1 lá, đồng thời được giữ thêm 1 lá cuối lượt.',
         descriptionEn: 'Draw 1 extra card during Draw phase; gain +1 maximum hand limit.',
       },
       {
@@ -1058,7 +1068,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Ly Tâm Ấn',
         nameEn: 'Discord Mark',
         descriptionVi:
-          '1 lần/lượt, để 1 đối thủ đoán chất rồi rút 1 lá của bạn: đoán sai chịu 1 sát thương và bạn rút 1 lá.',
+          'Mỗi lượt một lần, chỉ định 1 đối thủ đoán chất bài rồi rút 1 lá trên tay bạn: nếu họ đoán sai sẽ mất 1 máu và bạn được rút 1 lá.',
         descriptionEn:
           'Once per turn, opponent guesses a suit and takes 1 hand card: wrong guess deals 1 damage and you draw 1.',
       },
@@ -1067,7 +1077,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'ha_tuyet_nghi',
     legacySlotId: 'da_qiao',
-    nameVi: 'Hạ Tuyết Nghi',
+    nameVi: 'Kiều Tuyết',
     nameEn: 'Xia Xueyi',
     faction: 'XICH_DIEM',
     factionLabelVi: 'Xích Diễm',
@@ -1080,7 +1090,8 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         id: 'guo_se',
         nameVi: 'Chỉ Huyệt Pháp',
         nameEn: 'Acupoint Art',
-        descriptionVi: 'Dùng mọi lá chất Rô làm Điểm Huyệt Phong Mạch.',
+        descriptionVi:
+          'Trong lượt đánh, dùng mọi lá chất Rô để đánh như Bùa Khóa Lượt.',
         descriptionEn: 'Play any Diamond card as Acupoint Seal.',
       },
       {
@@ -1088,7 +1099,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Chuyển Hoa Ảnh',
         nameEn: 'Petal Shift',
         descriptionVi:
-          'Khi làm mục tiêu Kiếm Trảm, bỏ 1 lá chuyển đòn sang người khác; nếu tay còn ≤ 1 lá, rút 1 lá.',
+          'Khi làm mục tiêu của Đánh Chém, có thể bỏ 1 lá bài để chuyển hướng đòn đánh đó sang người khác trong tầm; nếu trên tay còn tối đa 1 lá, bạn rút thêm 1 lá.',
         descriptionEn:
           'Discard 1 card to redirect an incoming Strike; if ≤ 1 hand card remains, draw 1 card.',
       },
@@ -1097,7 +1108,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'mo_dung_tuyet',
     legacySlotId: 'lu_xun',
-    nameVi: 'Mộ Dung Tuyết',
+    nameVi: 'Lục Ngôn',
     nameEn: 'Murong Xue',
     faction: 'XICH_DIEM',
     factionLabelVi: 'Xích Diễm',
@@ -1111,7 +1122,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Băng Tâm Cảnh',
         nameEn: 'Serene Ward',
         descriptionVi:
-          'Miễn nhiễm Thám Nang Thủ & Điểm Huyệt Phong Mạch; bí kíp bỏ qua khoảng cách và giới hạn giữ bài tăng +1.',
+          'Miễn nhiễm với Lấy Bài Gần và Bùa Khóa Lượt. Mọi lá Cẩm Nang bạn dùng đều bỏ qua khoảng cách, và bạn được giữ thêm 1 lá cuối lượt.',
         descriptionEn:
           'Immune to Sleight of Hand & Acupoint Seal; your scrolls ignore distance and gain +1 maximum hand limit.',
       },
@@ -1119,7 +1130,8 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         id: 'lian_ying',
         nameVi: 'Bạch Hạc Quy',
         nameEn: 'Crane Return',
-        descriptionVi: 'Mỗi khi mất lá cuối cùng trên tay, rút ngay 1 lá.',
+        descriptionVi:
+          'Mỗi khi trên tay vừa hết sạch lá cuối cùng, lập tức rút lại 1 lá bài mới.',
         descriptionEn: 'Draw 1 card whenever you lose your last hand card.',
       },
     ],
@@ -1127,7 +1139,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'bach_cam_y',
     legacySlotId: 'sun_shang_xiang',
-    nameVi: 'Bạch Cẩm Y',
+    nameVi: 'Tôn Hương',
     nameEn: 'Bai Jinyi',
     faction: 'XICH_DIEM',
     factionLabelVi: 'Xích Diễm',
@@ -1141,7 +1153,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Hợp Hoan Khí',
         nameEn: 'Vital Accord',
         descriptionVi:
-          '1 lần/lượt, bỏ 2 lá để cùng 1 hiệp khách nam bị thương hồi 1 Sinh Lực.',
+          'Mỗi lượt một lần, bỏ đi 2 lá trên tay để cùng một hiệp khách nam đang mất máu mỗi người hồi lại 1 máu.',
         descriptionEn:
           'Once per turn, discard 2 cards so you and a wounded male fighter each restore 1 HP.',
       },
@@ -1150,7 +1162,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Xảo Trang Vũ',
         nameEn: 'Blade Dancer',
         descriptionVi:
-          'Mất trang bị rút 2 lá; mỗi khi thi triển bí kíp cũng rút thêm 1 lá.',
+          'Mỗi khi mất đi một món trang bị đang mang, rút ngay 2 lá. Ngoài ra, mỗi lượt một lần khi dùng Cẩm Nang Thường cũng được rút thêm 1 lá.',
         descriptionEn:
           'Draw 2 cards when losing gear, and draw 1 card whenever playing a scroll.',
       },
@@ -1161,7 +1173,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'duoc_vo_uu',
     legacySlotId: 'hua_tuo',
-    nameVi: 'Dược Vô Ưu',
+    nameVi: 'Hoa Nguyên',
     nameEn: 'Yao Wuyou',
     faction: 'U_MINH',
     factionLabelVi: 'U Minh',
@@ -1175,7 +1187,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Thanh Tâm Đan',
         nameEn: 'Pure Balm',
         descriptionVi:
-          '1 lần/lượt bỏ 1 lá trên tay giúp 1 người hồi 1 Sinh Lực; nếu chữa cho đồng đội khác bản thân, rút 1 lá.',
+          'Mỗi lượt một lần, bỏ 1 lá trên tay giúp một người bất kỳ hồi 1 máu; nếu chữa cho người khác mình, bạn được rút thêm 1 lá.',
         descriptionEn:
           'Once per turn, discard 1 card to heal any fighter 1 HP; healing another fighter also draws you 1 card.',
       },
@@ -1183,7 +1195,8 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         id: 'ji_jiu',
         nameVi: 'Hồi Sinh Thủ',
         nameEn: 'Lifeline Touch',
-        descriptionVi: 'Ngoài lượt mình, dùng mọi lá Đỏ làm Hồi Xuân Đan.',
+        descriptionVi:
+          'Ngoài lượt của mình, dùng mọi lá màu Đỏ thay cho Thuốc Hồi Máu.',
         descriptionEn: 'Outside your turn, treat any Red card as an Elixir Pill.',
       },
     ],
@@ -1191,7 +1204,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'tham_mac_ngon',
     legacySlotId: 'lu_bu',
-    nameVi: 'Thẩm Mặc Ngôn',
+    nameVi: 'Lữ Phụng',
     nameEn: 'Shen Moyan',
     faction: 'U_MINH',
     factionLabelVi: 'U Minh',
@@ -1205,7 +1218,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Tuyệt Thế Ma Đao',
         nameEn: 'Peerless Edge',
         descriptionVi:
-          'Kiếm Trảm buộc 2 Thân Pháp để né, Lôi Đài buộc 2 Kiếm Trảm; khoảng cách giảm 1.',
+          'Đòn Đánh Chém của bạn buộc đối thủ tốn tới 2 Né Đòn mới tránh được; khi mở Đấu Tay Đôi, đối thủ phải đánh 2 Đánh Chém mỗi lượt. Khoảng cách từ bạn tới địch luôn giảm 1.',
         descriptionEn:
           'Your Blade Strikes require 2 Shadow Steps, Trials require 2 Strikes; -1 offensive distance.',
       },
@@ -1214,7 +1227,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
   {
     id: 'da_vo_ngan',
     legacySlotId: 'diao_chan',
-    nameVi: 'Dạ Vô Ngân',
+    nameVi: 'Điêu Nguyệt',
     nameEn: 'Ye Wuhen',
     faction: 'U_MINH',
     factionLabelVi: 'U Minh',
@@ -1228,7 +1241,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Mê Hồn Ấn',
         nameEn: 'Discord Charm',
         descriptionVi:
-          '1 lần/lượt bỏ 1 lá buộc 2 hiệp khách nam vào Sinh Tử Lôi Đài.',
+          'Mỗi lượt một lần, bỏ 1 lá bài để ép hai hiệp khách nam còn sống phải giao đấu với nhau như Đấu Tay Đôi.',
         descriptionEn:
           'Once per turn, discard 1 card to force two male fighters into Trial by Combat.',
       },
@@ -1237,7 +1250,7 @@ export const CUU_CHAU_HEROES: readonly CuuChauHeroDefinition[] = [
         nameVi: 'Nguyệt Ẩn Ảnh',
         nameEn: 'Moonlit Veil',
         descriptionVi:
-          'Cuối lượt rút 1 lá; nếu bài trên tay còn ≤ 1 lá thì rút 2 lá.',
+          'Cuối lượt được rút thêm 1 lá; nếu lúc đó trên tay chỉ còn tối đa 1 lá thì rút tới 2 lá.',
         descriptionEn:
           'At turn end, draw 2 cards if holding ≤ 1 hand card, otherwise draw 1 card.',
       },

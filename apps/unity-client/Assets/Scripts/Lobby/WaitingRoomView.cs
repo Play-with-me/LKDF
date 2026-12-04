@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using CuuChau.Data;
 using CuuChau.Net;
 using TMPro;
@@ -9,27 +10,33 @@ using UnityEngine.UI;
 namespace CuuChau.Lobby
 {
     /// <summary>
-    /// Màn hình Phòng Chờ 4–8 ghế (100% uGUI + TMPro, Cổ Thư & Gỗ Mun Cách 2).
-    /// Hiển thị Mã phòng lớn (monoFont), thanh sao chép địa chỉ mời IP:Port#Mã,
-    /// lưới 8 ô ghế (Tên, Sẵn sàng / Đang chờ / Máy AI, huy hiệu Chủ phòng),
-    /// nút Sẵn sàng, Thêm Máy Đủ Bàn (4/5/6/8), nút Chu Sa Bắt Đầu Ván Đấu kèm lý do khóa rõ ràng, và Rời Phòng.
+    /// Màn hình Phòng Chờ 4–8 ghế (100% uGUI + TMPro, Phương án 1: Huyền Mộc Đồng Cổ &amp; Công Bút Điểm Kim).
+    /// - Tính động `cellSize` của lưới 8 ghế theo bề rộng thực của khung chứa để cửa sổ `960×600` không bao giờ tràn ngang.
+    /// - Nút `[Sổ Tay Luật Chơi]` ngay trên thanh đầu Phòng Chờ để người chơi xem luật và 25 Hiệp Khách trong lúc đợi.
+    /// - Hiển thị Mã phòng lớn, thanh sao chép lời mời, Thêm Máy Đủ Bàn (4..8), Sẵn sàng và nút Chu Sa Bắt Đầu Ván Đấu.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WaitingRoomView : MonoBehaviour
     {
-        private static readonly Color BackdropObsidian = new(0.035f, 0.030f, 0.026f, 0.96f);
+        private static readonly Color BackdropObsidian = new(0.031f, 0.026f, 0.022f, 1.00f);
         private static readonly Color PanelObsidian = new(0.055f, 0.045f, 0.038f, 0.94f);
         private static readonly Color SubSurfaceObsidian = new(0.085f, 0.070f, 0.058f, 0.96f);
-        private static readonly Color EmptySeatObsidian = new(0.042f, 0.036f, 0.032f, 0.72f);
-        private static readonly Color BronzeBorderColor = new(0.722f, 0.561f, 0.278f, 1f); // #B88F47
-        private static readonly Color GoldIvoryColor = new(0.961f, 0.890f, 0.671f, 1f);    // #F5E3AB
+        private static readonly Color EmptyActiveSeatObsidian = new(0.072f, 0.058f, 0.044f, 0.88f);
+        private static readonly Color EmptyDimSeatObsidian = new(0.030f, 0.026f, 0.022f, 0.56f);
+        private static readonly Color EmptyDimSeatBorder = new(0.320f, 0.245f, 0.140f, 0.24f);
+        private static readonly Color EmptyActiveStatusBg = new(0.145f, 0.112f, 0.068f, 0.92f);
+        private static readonly Color EbonyButtonFill = new(0.125f, 0.098f, 0.078f, 0.96f);
+        private static readonly Color ActiveChipBronzeFill = new(0.340f, 0.248f, 0.128f, 0.99f);
+        private static readonly Color MutedBronzeBorder = new(0.557f, 0.424f, 0.216f, 0.55f); // #8E6C37 @ 0.55
+        private static readonly Color FocalBronzeBorder = new(0.722f, 0.561f, 0.278f, 0.80f);
+        private static readonly Color GoldIvoryColor = new(0.961f, 0.890f, 0.671f, 1f);
         private static readonly Color MutedGoldColor = new(0.820f, 0.725f, 0.506f, 1f);
         private static readonly Color WarmWhiteColor = new(1.000f, 0.961f, 0.878f, 1f);
         private static readonly Color CinnabarFallback = new(0.620f, 0.169f, 0.145f, 0.98f);
-        private static readonly Color ReadyGreenColor = new(0.18f, 0.74f, 0.38f, 1f);
-        private static readonly Color WaitingAmberColor = new(0.90f, 0.58f, 0.18f, 1f);
-        private static readonly Color BotCyanGoldColor = new(0.56f, 0.78f, 0.86f, 1f);
-        private static readonly Color DisconnectedCrimsonColor = new(0.88f, 0.27f, 0.24f, 1f);
+        private static readonly Color ReadyGreenColor = new(0.361f, 0.878f, 0.710f, 1f);
+        private static readonly Color WaitingAmberColor = new(0.910f, 0.640f, 0.220f, 1f);
+        private static readonly Color BotCyanGoldColor = new(0.560f, 0.780f, 0.900f, 1f);
+        private static readonly Color DisconnectedCrimsonColor = new(0.920f, 0.340f, 0.300f, 1f);
 
         private static readonly int[] FillBotOptions = { 4, 5, 6, 7, 8 };
 
@@ -42,7 +49,7 @@ namespace CuuChau.Lobby
             public GameObject HostBadgeObj;
             public TextMeshProUGUI HostBadgeText;
             public TextMeshProUGUI DisplayNameText;
-            public Image StatusDot;
+            public Image StatusPillBg;
             public TextMeshProUGUI StatusLabel;
             public TextMeshProUGUI SubInfoText;
         }
@@ -52,11 +59,16 @@ namespace CuuChau.Lobby
         private TMP_FontAsset _sansFont;
         private TMP_FontAsset _monoFont;
         private RectTransform _rootRect;
+        private RectTransform _seatGridRect;
+        private GridLayoutGroup _seatGridLayout;
+        private float _lastAppliedGridWidth = -1f;
+        private float _lastAppliedGridHeight = -1f;
         private bool _initialized;
 
         // Top Bar
         private TextMeshProUGUI _roomCodeText;
         private TextMeshProUGUI _seatCountBadgeText;
+        private Button _handbookBtn;
         private TextMeshProUGUI _inviteUrlText;
         private Button _copyInviteBtn;
         private TextMeshProUGUI _copyInviteLabel;
@@ -93,6 +105,7 @@ namespace CuuChau.Lobby
         public event Action<int> OnFillBotsRequested;
         public event Action OnStartMatchRequested;
         public event Action OnLeaveRoomRequested;
+        public event Action OnOpenHandbookRequested;
 
         public void InitializeView(
             VisualCatalogSO catalog,
@@ -108,6 +121,7 @@ namespace CuuChau.Lobby
             if (_initialized)
             {
                 RefreshCatalogSprites();
+                RefreshSeatGridCellSize(force: true);
                 return;
             }
 
@@ -123,6 +137,7 @@ namespace CuuChau.Lobby
 
             SelectBotTarget(4);
             _initialized = true;
+            RefreshSeatGridCellSize(force: true);
         }
 
         public void SetVisible(bool visible)
@@ -132,6 +147,10 @@ namespace CuuChau.Lobby
                 InitializeView(_catalog, _serifFont, _sansFont, _monoFont);
             }
             gameObject.SetActive(visible);
+            if (visible)
+            {
+                RefreshSeatGridCellSize(force: true);
+            }
         }
 
         public void BindRoomState(RoomStateDto room, string myUserId, string lanInviteUrl)
@@ -141,6 +160,8 @@ namespace CuuChau.Lobby
             _currentRoom = room;
             _myUserId = myUserId ?? string.Empty;
             _lanInviteUrl = lanInviteUrl ?? string.Empty;
+
+            RefreshSeatGridCellSize(force: false);
 
             if (room == null)
             {
@@ -156,15 +177,24 @@ namespace CuuChau.Lobby
 
             List<RoomSeatDto> seats = room.Seats ?? new List<RoomSeatDto>();
             int seatCount = seats.Count;
-            if (_seatCountBadgeText != null)
-            {
-                _seatCountBadgeText.text = $"{seatCount} / 8 Ghế";
-            }
 
             string actingHostId = !string.IsNullOrWhiteSpace(room.ActingHostUserId)
                 ? room.ActingHostUserId
                 : room.OwnerUserId;
             bool isMeHost = !string.IsNullOrEmpty(_myUserId) && _myUserId == actingHostId;
+
+            int activeCap = ResolveActiveSeatCap(seatCount);
+            if (_selectedFillBotTarget < seatCount && seatCount <= 8)
+            {
+                int nextOpt = ResolveMinValidBotTarget(seatCount);
+                SelectBotTarget(nextOpt);
+                activeCap = ResolveActiveSeatCap(seatCount);
+            }
+
+            if (_seatCountBadgeText != null)
+            {
+                _seatCountBadgeText.text = $"{seatCount} / {activeCap} Ghế";
+            }
 
             _myIsReady = false;
             int pendingGuests = 0;
@@ -190,15 +220,8 @@ namespace CuuChau.Lobby
                 }
                 else
                 {
-                    BindEmptySeatCard(card, i);
+                    BindEmptySeatCard(card, i, activeCap);
                 }
-            }
-
-            // Ensure target bot count is sensible relative to current seats
-            if (_selectedFillBotTarget < seatCount && seatCount <= 8)
-            {
-                int nextOpt = ResolveMinValidBotTarget(seatCount);
-                SelectBotTarget(nextOpt);
             }
 
             UpdateControlsState(seatCount, isMeHost, pendingGuests);
@@ -217,18 +240,31 @@ namespace CuuChau.Lobby
                 TimerPreset = "STANDARD",
                 Seats = new List<RoomSeatDto>
                 {
-                    new() { SeatIndex = 0, UserId = "u_host", DisplayName = "Lâm Thanh Vũ", IsReady = true, ConnectionStatus = "ONLINE", IsBotTakeover = false },
-                    new() { SeatIndex = 1, UserId = "u_guest_1", DisplayName = "Triệu Thiên Hành", IsReady = true, ConnectionStatus = "ONLINE", IsBotTakeover = false },
-                    new() { SeatIndex = 2, UserId = "u_guest_2", DisplayName = "Tô Mộng Dao", IsReady = false, ConnectionStatus = "ONLINE", IsBotTakeover = false },
-                    new() { SeatIndex = 3, UserId = "bot_1", DisplayName = "Thái Văn Cơ · AI", IsReady = true, ConnectionStatus = "ONLINE", IsBotTakeover = true },
+                    new() { SeatIndex = 0, UserId = "u_host", DisplayName = "Lưu Huyền", IsReady = true, ConnectionStatus = "ONLINE", IsBotTakeover = false },
+                    new() { SeatIndex = 1, UserId = "u_guest_1", DisplayName = "Quan Vân", IsReady = true, ConnectionStatus = "ONLINE", IsBotTakeover = false },
+                    new() { SeatIndex = 2, UserId = "u_guest_2", DisplayName = "Hoàng Nguyệt", IsReady = false, ConnectionStatus = "ONLINE", IsBotTakeover = false },
+                    new() { SeatIndex = 3, UserId = "bot_1", DisplayName = "Chân Linh · Máy", IsReady = true, ConnectionStatus = "ONLINE", IsBotTakeover = true },
                 }
             };
 
             BindRoomState(demoRoom, "u_host", "192.168.1.5:3001#K9M2P4");
         }
 
+        private void OnRectTransformDimensionsChange()
+        {
+            if (_initialized)
+            {
+                RefreshSeatGridCellSize(force: false);
+            }
+        }
+
         private void Update()
         {
+            if (_initialized)
+            {
+                RefreshSeatGridCellSize(force: false);
+            }
+
             if (_copyFeedbackTimer > 0f)
             {
                 _copyFeedbackTimer -= Time.unscaledDeltaTime;
@@ -239,15 +275,49 @@ namespace CuuChau.Lobby
             }
         }
 
+        private void RefreshSeatGridCellSize(bool force)
+        {
+            if (_seatGridRect == null || _seatGridLayout == null) return;
+
+            float availWidth = _seatGridRect.rect.width;
+            float availHeight = _seatGridRect.rect.height;
+
+            if (availWidth <= 10f)
+            {
+                availWidth = 1920f * 0.92f;
+            }
+            if (availHeight <= 10f)
+            {
+                availHeight = 1080f * 0.90f * 0.51f;
+            }
+
+            if (!force &&
+                Mathf.Abs(availWidth - _lastAppliedGridWidth) < 0.5f &&
+                Mathf.Abs(availHeight - _lastAppliedGridHeight) < 0.5f)
+            {
+                return;
+            }
+
+            _lastAppliedGridWidth = availWidth;
+            _lastAppliedGridHeight = availHeight;
+
+            float spacingX = _seatGridLayout.spacing.x;
+            float spacingY = _seatGridLayout.spacing.y;
+            float cellW = Mathf.Clamp((availWidth - spacingX * 3f) / 4f, 280f, 392f);
+            float cellH = Mathf.Clamp((availHeight - spacingY) / 2f, 168f, 212f);
+            _seatGridLayout.cellSize = new Vector2(cellW, cellH);
+        }
+
         private void BindEmptyRoomFallback()
         {
+            int cap = ResolveActiveSeatCap(0);
             if (_roomCodeText != null) _roomCodeText.text = "------";
-            if (_seatCountBadgeText != null) _seatCountBadgeText.text = "0 / 8 Ghế";
-            if (_inviteUrlText != null) _inviteUrlText.text = "Đang chờ địa chỉ mời phòng...";
+            if (_seatCountBadgeText != null) _seatCountBadgeText.text = $"0 / {cap} Ghế";
+            if (_inviteUrlText != null) _inviteUrlText.text = "Đang chuẩn bị lời mời phòng...";
 
             for (int i = 0; i < _seatWidgets.Count; i++)
             {
-                BindEmptySeatCard(_seatWidgets[i], i);
+                BindEmptySeatCard(_seatWidgets[i], i, cap);
             }
 
             UpdateControlsState(0, isMeHost: false, pendingGuests: 0);
@@ -266,7 +336,7 @@ namespace CuuChau.Lobby
             if (card.Frame9SliceOverlay != null)
             {
                 card.Frame9SliceOverlay.enabled = true;
-                card.Frame9SliceOverlay.color = new Color(1f, 1f, 1f, 0.65f);
+                card.Frame9SliceOverlay.color = new Color(1f, 1f, 1f, 0.58f);
             }
 
             int displaySeatNo = seat.SeatIndex >= 0 ? seat.SeatIndex + 1 : visualIndex + 1;
@@ -285,63 +355,90 @@ namespace CuuChau.Lobby
 
             if (isBot)
             {
-                card.BorderImage.color = BronzeBorderColor;
-                card.StatusDot.color = BotCyanGoldColor;
-                card.StatusLabel.text = "Máy AI";
+                card.BorderImage.color = MutedBronzeBorder;
+                card.StatusPillBg.color = new Color(0.10f, 0.16f, 0.20f, 0.90f);
+                card.StatusLabel.text = "• Máy thông minh";
                 card.StatusLabel.color = BotCyanGoldColor;
-                card.SubInfoText.text = "Tự động đánh theo bộ 112 lá";
+                card.SubInfoText.text = "Tự động xuất chiêu theo chiến thuật";
             }
             else if (isDisconnected)
             {
-                card.BorderImage.color = DisconnectedCrimsonColor;
-                card.StatusDot.color = DisconnectedCrimsonColor;
-                card.StatusLabel.text = "Mất kết nối";
+                card.BorderImage.color = new Color(DisconnectedCrimsonColor.r, DisconnectedCrimsonColor.g, DisconnectedCrimsonColor.b, 0.72f);
+                card.StatusPillBg.color = new Color(0.24f, 0.08f, 0.08f, 0.90f);
+                card.StatusLabel.text = "• Mất kết nối";
                 card.StatusLabel.color = DisconnectedCrimsonColor;
-                card.SubInfoText.text = "Đang chờ người chơi quay lại";
+                card.SubInfoText.text = "Đang chờ người chơi kết nối lại";
             }
             else if (seat.IsReady || isSeatHost)
             {
-                card.BorderImage.color = isSeatHost ? GoldIvoryColor : ReadyGreenColor;
-                card.StatusDot.color = ReadyGreenColor;
-                card.StatusLabel.text = "Sẵn sàng";
+                card.BorderImage.color = isSeatHost ? FocalBronzeBorder : new Color(ReadyGreenColor.r, ReadyGreenColor.g, ReadyGreenColor.b, 0.62f);
+                card.StatusPillBg.color = new Color(0.08f, 0.22f, 0.17f, 0.90f);
+                card.StatusLabel.text = "• Sẵn sàng";
                 card.StatusLabel.color = ReadyGreenColor;
-                card.SubInfoText.text = isSeatHost ? "Chủ bàn điều phối trận đấu" : "Đã sẵn sàng vào trận";
+                card.SubInfoText.text = isSeatHost ? "Chủ phòng điều phối trận đấu" : "Đã sẵn sàng vào trận";
             }
             else
             {
-                card.BorderImage.color = WaitingAmberColor;
-                card.StatusDot.color = WaitingAmberColor;
-                card.StatusLabel.text = "Đang chờ";
+                card.BorderImage.color = new Color(WaitingAmberColor.r, WaitingAmberColor.g, WaitingAmberColor.b, 0.62f);
+                card.StatusPillBg.color = new Color(0.22f, 0.15f, 0.06f, 0.90f);
+                card.StatusLabel.text = "• Đang chờ";
                 card.StatusLabel.color = WaitingAmberColor;
                 card.SubInfoText.text = "Chưa bấm nút Sẵn sàng";
             }
         }
 
-        private void BindEmptySeatCard(SeatCardWidgets card, int index)
+        private void BindEmptySeatCard(SeatCardWidgets card, int index, int activeSeatCap)
         {
-            card.BodyImage.color = EmptySeatObsidian;
-            card.BorderImage.color = new Color(BronzeBorderColor.r, BronzeBorderColor.g, BronzeBorderColor.b, 0.32f);
-            if (card.Frame9SliceOverlay != null)
-            {
-                card.Frame9SliceOverlay.enabled = false;
-            }
-
-            card.SeatIndexText.text = $"GHẾ {index + 1}";
-            card.SeatIndexText.color = new Color(0.60f, 0.54f, 0.42f, 0.72f);
+            bool isSeatLitForTable = index < activeSeatCap;
             card.HostBadgeObj.SetActive(false);
 
-            card.DisplayNameText.text = "Ghế trống";
-            card.DisplayNameText.color = new Color(0.68f, 0.62f, 0.50f, 0.65f);
+            if (isSeatLitForTable)
+            {
+                card.BodyImage.color = EmptyActiveSeatObsidian;
+                card.BorderImage.color = FocalBronzeBorder;
+                if (card.Frame9SliceOverlay != null)
+                {
+                    card.Frame9SliceOverlay.enabled = true;
+                    card.Frame9SliceOverlay.color = new Color(1f, 1f, 1f, 0.34f);
+                }
 
-            card.StatusDot.color = new Color(0.45f, 0.40f, 0.34f, 0.55f);
-            card.StatusLabel.text = "Chờ người chơi";
-            card.StatusLabel.color = new Color(0.66f, 0.60f, 0.48f, 0.72f);
-            card.SubInfoText.text = "Mời bạn bè hoặc thêm Máy AI";
+                card.SeatIndexText.text = $"GHẾ {index + 1}";
+                card.SeatIndexText.color = GoldIvoryColor;
+
+                card.DisplayNameText.text = "Ghế mở";
+                card.DisplayNameText.color = GoldIvoryColor;
+
+                card.StatusPillBg.color = EmptyActiveStatusBg;
+                card.StatusLabel.text = "• Chờ vào bàn";
+                card.StatusLabel.color = GoldIvoryColor;
+                card.SubInfoText.text = "Mời bạn bè hoặc bấm Thêm Máy";
+                card.SubInfoText.color = MutedGoldColor;
+            }
+            else
+            {
+                card.BodyImage.color = EmptyDimSeatObsidian;
+                card.BorderImage.color = EmptyDimSeatBorder;
+                if (card.Frame9SliceOverlay != null)
+                {
+                    card.Frame9SliceOverlay.enabled = false;
+                }
+
+                card.SeatIndexText.text = $"GHẾ {index + 1}";
+                card.SeatIndexText.color = new Color(0.50f, 0.44f, 0.34f, 0.55f);
+
+                card.DisplayNameText.text = $"Ngoài bàn {activeSeatCap} người";
+                card.DisplayNameText.color = new Color(0.55f, 0.49f, 0.39f, 0.52f);
+
+                card.StatusPillBg.color = new Color(0.05f, 0.04f, 0.035f, 0.65f);
+                card.StatusLabel.text = "• Đang đóng";
+                card.StatusLabel.color = new Color(0.55f, 0.49f, 0.39f, 0.58f);
+                card.SubInfoText.text = $"Chọn mốc {index + 1}..8 bên dưới để mở";
+                card.SubInfoText.color = new Color(0.52f, 0.46f, 0.36f, 0.52f);
+            }
         }
 
         private void UpdateControlsState(int seatCount, bool isMeHost, int pendingGuests)
         {
-            // Ready button
             if (_toggleReadyLabel != null)
             {
                 _toggleReadyLabel.text = _myIsReady ? "Hủy Sẵn Sàng" : "Sẵn Sàng";
@@ -355,7 +452,6 @@ namespace CuuChau.Lobby
                 }
             }
 
-            // Fill Bots controls (Host only)
             for (int i = 0; i < _botTargetBtns.Length; i++)
             {
                 if (_botTargetBtns[i] != null)
@@ -389,7 +485,6 @@ namespace CuuChau.Lobby
                 }
             }
 
-            // Start Match Cinnabar CTA (NEVER blind-disable: state exact lock reason directly on button label!)
             bool canStart = isMeHost && seatCount >= 4 && seatCount <= 8 && pendingGuests == 0;
             string startLabel;
             if (!isMeHost)
@@ -425,23 +520,23 @@ namespace CuuChau.Lobby
                 {
                     string activeDist = LobbyHallView.GetIdentityDistributionSummary(seatCount);
                     _roomHintText.text = _selectedFillBotTarget > seatCount
-                        ? $"Đã đủ {seatCount} ghế ({activeDist}) · Mốc Thêm Máy đang chọn: {distText}."
-                        : $"Đã đủ {seatCount} ghế sẵn sàng ({activeDist}) · Chủ phòng có thể khởi tranh ngay.";
+                        ? $"Đã đủ {seatCount} ghế ({activeDist}) · Mốc Thêm Máy đang chọn ({previewCount} người): {distText}."
+                        : $"Đã đủ {seatCount} ghế sẵn sàng ({activeDist}) · Chủ phòng có thể bắt đầu ngay.";
                     _roomHintText.color = ReadyGreenColor;
                 }
                 else if (isMeHost && seatCount < 4)
                 {
-                    _roomHintText.text = $"{distText} · Gửi mã mời bạn bè hoặc bấm Thêm Máy Đủ Bàn (tối thiểu 4 ghế).";
+                    _roomHintText.text = $"Bàn {previewCount} người ({distText}) · Gửi lời mời bạn bè hoặc bấm Thêm Máy Đủ Bàn.";
                     _roomHintText.color = MutedGoldColor;
                 }
                 else if (isMeHost && pendingGuests > 0)
                 {
-                    _roomHintText.text = $"{distText} · Còn {pendingGuests} ghế chưa Sẵn sàng hoặc đang mất kết nối.";
+                    _roomHintText.text = $"Bàn {seatCount} người ({distText}) · Còn {pendingGuests} ghế chưa Sẵn sàng hoặc mất kết nối.";
                     _roomHintText.color = WaitingAmberColor;
                 }
                 else
                 {
-                    _roomHintText.text = $"{distText} · Hãy bấm Sẵn sàng và chờ Chủ phòng phát lệnh Bắt Đầu Ván Đấu.";
+                    _roomHintText.text = $"Bàn {Mathf.Max(4, seatCount)} người ({distText}) · Hãy bấm Sẵn sàng và chờ Chủ phòng mở trận.";
                     _roomHintText.color = MutedGoldColor;
                 }
             }
@@ -456,15 +551,15 @@ namespace CuuChau.Lobby
             bgImg.color = BackdropObsidian;
             bgImg.raycastTarget = true;
 
-            if (_catalog != null && _catalog.tableBoard25D != null)
+            if (_catalog != null && (_catalog.lobbyHallBackdrop != null || _catalog.tableBoard25D != null))
             {
                 var texGo = new GameObject("BackdropArt", typeof(RectTransform), typeof(Image));
                 texGo.transform.SetParent(_rootRect, false);
                 StretchFull(texGo.GetComponent<RectTransform>(), 0f, 0f);
                 var texImg = texGo.GetComponent<Image>();
-                texImg.sprite = _catalog.tableBoard25D;
+                texImg.sprite = _catalog.lobbyHallBackdrop != null ? _catalog.lobbyHallBackdrop : _catalog.tableBoard25D;
                 texImg.preserveAspect = false;
-                texImg.color = new Color(0.42f, 0.36f, 0.30f, 0.28f);
+                texImg.color = new Color(0.46f, 0.40f, 0.34f, 0.30f);
                 texImg.raycastTarget = false;
             }
         }
@@ -483,7 +578,7 @@ namespace CuuChau.Lobby
 
         private void BuildHeaderBar(RectTransform safeFrame)
         {
-            var headerPanel = CreateBorderedPanel("HeaderPlaque", safeFrame, PanelObsidian, BronzeBorderColor, 2f);
+            var headerPanel = CreateBorderedPanel("HeaderPlaque", safeFrame, PanelObsidian, MutedBronzeBorder, 1f);
             var headerRt = headerPanel.GetComponent<RectTransform>();
             headerRt.anchorMin = new Vector2(0f, 0.78f);
             headerRt.anchorMax = new Vector2(1f, 1f);
@@ -497,14 +592,14 @@ namespace CuuChau.Lobby
                 "RoomCodeCaption",
                 inner,
                 "PHÒNG CHỜ CỬU CHÂU · MÃ PHÒNG",
-                15f,
+                16f,
                 FontStyles.Bold,
                 MutedGoldColor,
                 TextAlignmentOptions.MidlineLeft,
                 _sansFont);
             var captionRt = codeCaption.rectTransform;
             captionRt.anchorMin = new Vector2(0.02f, 0.64f);
-            captionRt.anchorMax = new Vector2(0.36f, 0.90f);
+            captionRt.anchorMax = new Vector2(0.35f, 0.90f);
             captionRt.offsetMin = Vector2.zero;
             captionRt.offsetMax = Vector2.zero;
 
@@ -512,113 +607,147 @@ namespace CuuChau.Lobby
                 "RoomCodeValue",
                 inner,
                 "K9M2P4",
-                42f,
+                40f,
                 FontStyles.Bold,
                 GoldIvoryColor,
                 TextAlignmentOptions.MidlineLeft,
                 _monoFont ?? _serifFont);
+            _roomCodeText.enableAutoSizing = true;
+            _roomCodeText.fontSizeMin = 26f;
+            _roomCodeText.fontSizeMax = 40f;
             var codeValRt = _roomCodeText.rectTransform;
-            codeValRt.anchorMin = new Vector2(0.02f, 0.12f);
-            codeValRt.anchorMax = new Vector2(0.24f, 0.64f);
+            codeValRt.anchorMin = new Vector2(0.02f, 0.14f);
+            codeValRt.anchorMax = new Vector2(0.21f, 0.64f);
             codeValRt.offsetMin = Vector2.zero;
             codeValRt.offsetMax = Vector2.zero;
 
-            var countBg = new GameObject("SeatCountPill", typeof(RectTransform), typeof(Image));
-            countBg.transform.SetParent(inner, false);
+            var countBg = CreateBorderedPanel("SeatCountPill", inner, SubSurfaceObsidian, MutedBronzeBorder, 1f);
             var countBgRt = countBg.GetComponent<RectTransform>();
-            countBgRt.anchorMin = new Vector2(0.25f, 0.20f);
-            countBgRt.anchorMax = new Vector2(0.37f, 0.56f);
+            countBgRt.anchorMin = new Vector2(0.215f, 0.18f);
+            countBgRt.anchorMax = new Vector2(0.325f, 0.58f);
             countBgRt.offsetMin = Vector2.zero;
             countBgRt.offsetMax = Vector2.zero;
-            countBg.GetComponent<Image>().color = SubSurfaceObsidian;
 
             _seatCountBadgeText = CreateLabel(
                 "SeatCountBadge",
-                countBgRt,
+                countBg.transform.GetChild(0),
                 "1 / 8 Ghế",
-                18f,
+                17f,
                 FontStyles.Bold,
                 GoldIvoryColor,
                 TextAlignmentOptions.Center,
                 _monoFont ?? _sansFont);
-            StretchFull(_seatCountBadgeText.rectTransform, 8f, 2f);
+            StretchFull(_seatCountBadgeText.rectTransform, 6f, 2f);
 
-            // Right: Quick Copy LAN Invite Bar
+            // Center: [Sổ Tay Luật Chơi] Button so waiting players can read rules & 25 heroes!
+            _handbookBtn = CreateSecondaryButton(
+                "WaitingHandbookButton",
+                inner,
+                "Sổ Tay Luật Chơi",
+                16f,
+                out TextMeshProUGUI hbLabel,
+                () => OnOpenHandbookRequested?.Invoke());
+            var hbRt = _handbookBtn.GetComponent<RectTransform>();
+            hbRt.anchorMin = new Vector2(0.34f, 0.18f);
+            hbRt.anchorMax = new Vector2(0.51f, 0.62f);
+            hbRt.offsetMin = Vector2.zero;
+            hbRt.offsetMax = Vector2.zero;
+
+            if (_catalog != null && _catalog.sealBattleLog != null)
+            {
+                var iconGo = new GameObject("ScrollIcon", typeof(RectTransform), typeof(Image));
+                iconGo.transform.SetParent(_handbookBtn.transform, false);
+                var iconRt = iconGo.GetComponent<RectTransform>();
+                iconRt.anchorMin = new Vector2(0f, 0.5f);
+                iconRt.anchorMax = new Vector2(0f, 0.5f);
+                iconRt.pivot = new Vector2(0f, 0.5f);
+                iconRt.anchoredPosition = new Vector2(10f, 0f);
+                iconRt.sizeDelta = new Vector2(22f, 22f);
+                var iconImg = iconGo.GetComponent<Image>();
+                iconImg.sprite = _catalog.sealBattleLog;
+                iconImg.preserveAspect = true;
+                iconImg.raycastTarget = false;
+                hbLabel.rectTransform.offsetMin = new Vector2(36f, 2f);
+            }
+
+            // Right: Quick Copy Invite Bar
             var inviteCaption = CreateLabel(
                 "InviteBarCaption",
                 inner,
-                "ĐỊA CHỈ MỜI BẠN BÈ (LAN / RADMIN / TAILSCALE)",
-                15f,
+                "LỜI MỜI VÀO PHÒNG CHO BẠN BÈ",
+                16f,
                 FontStyles.Bold,
                 MutedGoldColor,
                 TextAlignmentOptions.MidlineLeft,
                 _sansFont);
             var invCapRt = inviteCaption.rectTransform;
-            invCapRt.anchorMin = new Vector2(0.41f, 0.64f);
+            invCapRt.anchorMin = new Vector2(0.53f, 0.64f);
             invCapRt.anchorMax = new Vector2(0.98f, 0.90f);
             invCapRt.offsetMin = Vector2.zero;
             invCapRt.offsetMax = Vector2.zero;
 
-            var inviteBox = new GameObject("InviteCopyBar", typeof(RectTransform), typeof(Image));
-            inviteBox.transform.SetParent(inner, false);
+            var inviteBox = CreateBorderedPanel("InviteCopyBar", inner, SubSurfaceObsidian, MutedBronzeBorder, 1f);
             var inviteBoxRt = inviteBox.GetComponent<RectTransform>();
-            inviteBoxRt.anchorMin = new Vector2(0.41f, 0.14f);
+            inviteBoxRt.anchorMin = new Vector2(0.53f, 0.14f);
             inviteBoxRt.anchorMax = new Vector2(0.98f, 0.62f);
             inviteBoxRt.offsetMin = Vector2.zero;
             inviteBoxRt.offsetMax = Vector2.zero;
-            inviteBox.GetComponent<Image>().color = SubSurfaceObsidian;
 
+            Transform inviteInner = inviteBox.transform.GetChild(0);
             _inviteUrlText = CreateLabel(
                 "InviteUrlText",
-                inviteBoxRt,
+                inviteInner,
                 "192.168.1.5:3001#K9M2P4",
-                18f,
+                17f,
                 FontStyles.Bold,
                 GoldIvoryColor,
                 TextAlignmentOptions.MidlineLeft,
                 _monoFont ?? _sansFont);
+            _inviteUrlText.enableAutoSizing = true;
+            _inviteUrlText.fontSizeMin = 13.5f;
+            _inviteUrlText.fontSizeMax = 17f;
             var urlRt = _inviteUrlText.rectTransform;
             urlRt.anchorMin = new Vector2(0f, 0f);
             urlRt.anchorMax = new Vector2(1f, 1f);
-            urlRt.offsetMin = new Vector2(18f, 4f);
-            urlRt.offsetMax = new Vector2(-220f, -4f);
+            urlRt.offsetMin = new Vector2(14f, 4f);
+            urlRt.offsetMax = new Vector2(-194f, -4f);
 
             _copyInviteBtn = CreateSecondaryButton(
                 "CopyInviteButton",
-                inviteBoxRt,
+                inviteInner,
                 "Sao chép lời mời",
-                15f,
+                16f,
                 out _copyInviteLabel,
                 HandleCopyInviteClicked);
             var copyRt = _copyInviteBtn.GetComponent<RectTransform>();
-            copyRt.anchorMin = new Vector2(1f, 0.12f);
-            copyRt.anchorMax = new Vector2(1f, 0.88f);
+            copyRt.anchorMin = new Vector2(1f, 0.10f);
+            copyRt.anchorMax = new Vector2(1f, 0.90f);
             copyRt.pivot = new Vector2(1f, 0.5f);
-            copyRt.anchoredPosition = new Vector2(-10f, 0f);
-            copyRt.sizeDelta = new Vector2(198f, 0f);
+            copyRt.anchoredPosition = new Vector2(-8f, 0f);
+            copyRt.sizeDelta = new Vector2(180f, 0f);
         }
 
         private void BuildSeatGrid(RectTransform safeFrame)
         {
             var gridGo = new GameObject("SeatGridPanel", typeof(RectTransform), typeof(GridLayoutGroup));
             gridGo.transform.SetParent(safeFrame, false);
-            var gridRt = gridGo.GetComponent<RectTransform>();
-            gridRt.anchorMin = new Vector2(0f, 0.24f);
-            gridRt.anchorMax = new Vector2(1f, 0.75f);
-            gridRt.offsetMin = Vector2.zero;
-            gridRt.offsetMax = Vector2.zero;
+            _seatGridRect = gridGo.GetComponent<RectTransform>();
+            _seatGridRect.anchorMin = new Vector2(0f, 0.24f);
+            _seatGridRect.anchorMax = new Vector2(1f, 0.75f);
+            _seatGridRect.offsetMin = Vector2.zero;
+            _seatGridRect.offsetMax = Vector2.zero;
 
-            var grid = gridGo.GetComponent<GridLayoutGroup>();
-            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-            grid.constraintCount = 4;
-            grid.spacing = new Vector2(18f, 18f);
-            grid.cellSize = new Vector2(396f, 212f);
-            grid.childAlignment = TextAnchor.MiddleCenter;
+            _seatGridLayout = gridGo.GetComponent<GridLayoutGroup>();
+            _seatGridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            _seatGridLayout.constraintCount = 4;
+            _seatGridLayout.spacing = new Vector2(16f, 16f);
+            _seatGridLayout.cellSize = new Vector2(392f, 206f);
+            _seatGridLayout.childAlignment = TextAnchor.MiddleCenter;
 
             _seatWidgets.Clear();
             for (int i = 0; i < 8; i++)
             {
-                _seatWidgets.Add(CreateSeatCard(gridRt, i));
+                _seatWidgets.Add(CreateSeatCard(_seatGridRect, i));
             }
         }
 
@@ -627,13 +756,13 @@ namespace CuuChau.Lobby
             var outerGo = new GameObject($"SeatCard_{index + 1}", typeof(RectTransform), typeof(Image));
             outerGo.transform.SetParent(parent, false);
             var borderImg = outerGo.GetComponent<Image>();
-            borderImg.color = BronzeBorderColor;
+            borderImg.color = MutedBronzeBorder;
             borderImg.raycastTarget = false;
 
             var innerGo = new GameObject("Body", typeof(RectTransform), typeof(Image));
             innerGo.transform.SetParent(outerGo.transform, false);
             var innerRt = innerGo.GetComponent<RectTransform>();
-            StretchFull(innerRt, 2f, 2f);
+            StretchFull(innerRt, 1f, 1f);
             var bodyImg = innerGo.GetComponent<Image>();
             bodyImg.color = PanelObsidian;
             bodyImg.raycastTarget = false;
@@ -647,7 +776,7 @@ namespace CuuChau.Lobby
                 sliceOverlay = sliceGo.GetComponent<Image>();
                 sliceOverlay.sprite = _catalog.seatFrame9Slice;
                 sliceOverlay.type = Image.Type.Sliced;
-                sliceOverlay.color = new Color(1f, 1f, 1f, 0.55f);
+                sliceOverlay.color = new Color(1f, 1f, 1f, 0.52f);
                 sliceOverlay.raycastTarget = false;
             }
 
@@ -655,7 +784,7 @@ namespace CuuChau.Lobby
                 "SeatNumber",
                 innerRt,
                 $"GHẾ {index + 1}",
-                15f,
+                16f,
                 FontStyles.Bold,
                 MutedGoldColor,
                 TextAlignmentOptions.MidlineLeft,
@@ -673,7 +802,7 @@ namespace CuuChau.Lobby
             hostRt.anchorMax = new Vector2(1f, 0.92f);
             hostRt.offsetMin = Vector2.zero;
             hostRt.offsetMax = new Vector2(-16f, 0f);
-            hostBadgeGo.GetComponent<Image>().color = new Color(0.62f, 0.17f, 0.14f, 0.92f);
+            hostBadgeGo.GetComponent<Image>().color = new Color(0.58f, 0.17f, 0.14f, 0.92f);
 
             var hostBadgeTmp = CreateLabel(
                 "HostBadgeText",
@@ -691,11 +820,14 @@ namespace CuuChau.Lobby
                 "DisplayName",
                 innerRt,
                 "Ghế trống",
-                21f,
+                20f,
                 FontStyles.Bold,
                 GoldIvoryColor,
                 TextAlignmentOptions.MidlineLeft,
                 _serifFont ?? _sansFont);
+            nameTmp.enableAutoSizing = true;
+            nameTmp.fontSizeMin = 16f;
+            nameTmp.fontSizeMax = 20f;
             var nameRt = nameTmp.rectTransform;
             nameRt.anchorMin = new Vector2(0f, 0.44f);
             nameRt.anchorMax = new Vector2(1f, 0.70f);
@@ -706,26 +838,16 @@ namespace CuuChau.Lobby
             statusBarGo.transform.SetParent(innerRt, false);
             var statusBarRt = statusBarGo.GetComponent<RectTransform>();
             statusBarRt.anchorMin = new Vector2(0f, 0.22f);
-            statusBarRt.anchorMax = new Vector2(1f, 0.41f);
+            statusBarRt.anchorMax = new Vector2(1f, 0.42f);
             statusBarRt.offsetMin = new Vector2(18f, 0f);
             statusBarRt.offsetMax = new Vector2(-18f, 0f);
-            statusBarGo.GetComponent<Image>().color = SubSurfaceObsidian;
-
-            var dotGo = new GameObject("StatusDot", typeof(RectTransform), typeof(Image));
-            dotGo.transform.SetParent(statusBarRt, false);
-            var dotRt = dotGo.GetComponent<RectTransform>();
-            dotRt.anchorMin = new Vector2(0f, 0.5f);
-            dotRt.anchorMax = new Vector2(0f, 0.5f);
-            dotRt.pivot = new Vector2(0f, 0.5f);
-            dotRt.anchoredPosition = new Vector2(12f, 0f);
-            dotRt.sizeDelta = new Vector2(12f, 12f);
-            var dotImg = dotGo.GetComponent<Image>();
-            dotImg.color = WaitingAmberColor;
+            var statusPillBg = statusBarGo.GetComponent<Image>();
+            statusPillBg.color = SubSurfaceObsidian;
 
             var statusTmp = CreateLabel(
                 "StatusLabel",
                 statusBarRt,
-                "Đang chờ",
+                "• Đang chờ",
                 16f,
                 FontStyles.Bold,
                 WaitingAmberColor,
@@ -734,14 +856,14 @@ namespace CuuChau.Lobby
             var statusLabelRt = statusTmp.rectTransform;
             statusLabelRt.anchorMin = new Vector2(0f, 0f);
             statusLabelRt.anchorMax = new Vector2(1f, 1f);
-            statusLabelRt.offsetMin = new Vector2(34f, 2f);
+            statusLabelRt.offsetMin = new Vector2(12f, 2f);
             statusLabelRt.offsetMax = new Vector2(-10f, -2f);
 
             var subInfoTmp = CreateLabel(
                 "SubInfo",
                 innerRt,
-                "Mời bạn bè hoặc thêm Máy AI",
-                15f,
+                "Mời bạn bè hoặc bấm Thêm Máy",
+                15.5f,
                 FontStyles.Normal,
                 MutedGoldColor,
                 TextAlignmentOptions.MidlineLeft,
@@ -761,7 +883,7 @@ namespace CuuChau.Lobby
                 HostBadgeObj = hostBadgeGo,
                 HostBadgeText = hostBadgeTmp,
                 DisplayNameText = nameTmp,
-                StatusDot = dotImg,
+                StatusPillBg = statusPillBg,
                 StatusLabel = statusTmp,
                 SubInfoText = subInfoTmp,
             };
@@ -769,7 +891,7 @@ namespace CuuChau.Lobby
 
         private void BuildBottomActionBar(RectTransform safeFrame)
         {
-            var barPanel = CreateBorderedPanel("BottomActionBar", safeFrame, PanelObsidian, BronzeBorderColor, 2f);
+            var barPanel = CreateBorderedPanel("BottomActionBar", safeFrame, PanelObsidian, MutedBronzeBorder, 1f);
             var barRt = barPanel.GetComponent<RectTransform>();
             barRt.anchorMin = new Vector2(0f, 0f);
             barRt.anchorMax = new Vector2(1f, 0.21f);
@@ -778,23 +900,24 @@ namespace CuuChau.Lobby
 
             Transform inner = barPanel.transform.GetChild(0);
 
-            // Top Hint line inside Bottom Bar
             _roomHintText = CreateLabel(
                 "RoomHintText",
                 inner,
-                "Đang chờ thông tin phòng...",
-                15f,
+                "Đang chuẩn bị thông tin phòng...",
+                16f,
                 FontStyles.Bold,
                 MutedGoldColor,
                 TextAlignmentOptions.MidlineLeft,
                 _sansFont);
+            _roomHintText.enableAutoSizing = true;
+            _roomHintText.fontSizeMin = 14f;
+            _roomHintText.fontSizeMax = 16f;
             var hintRt = _roomHintText.rectTransform;
             hintRt.anchorMin = new Vector2(0.02f, 0.70f);
             hintRt.anchorMax = new Vector2(0.98f, 0.94f);
             hintRt.offsetMin = Vector2.zero;
             hintRt.offsetMax = Vector2.zero;
 
-            // Leave Room Button (Left)
             _leaveRoomBtn = CreateSecondaryButton(
                 "LeaveRoomButton",
                 inner,
@@ -808,7 +931,6 @@ namespace CuuChau.Lobby
             leaveRt.offsetMin = Vector2.zero;
             leaveRt.offsetMax = Vector2.zero;
 
-            // Toggle Ready Button
             _toggleReadyBtn = CreateSecondaryButton(
                 "ToggleReadyButton",
                 inner,
@@ -822,7 +944,6 @@ namespace CuuChau.Lobby
             readyRt.offsetMin = Vector2.zero;
             readyRt.offsetMax = Vector2.zero;
 
-            // Fill Bots Group (4/5/6/8 chips + Thêm Máy Đủ Bàn)
             var botGroupGo = new GameObject("FillBotsGroup", typeof(RectTransform));
             botGroupGo.transform.SetParent(inner, false);
             var botGroupRt = botGroupGo.GetComponent<RectTransform>();
@@ -840,7 +961,7 @@ namespace CuuChau.Lobby
             chipsRowRt.offsetMax = Vector2.zero;
 
             var chipsHlg = chipsRowGo.GetComponent<HorizontalLayoutGroup>();
-            chipsHlg.spacing = 5f;
+            chipsHlg.spacing = 6f;
             chipsHlg.childControlWidth = true;
             chipsHlg.childControlHeight = true;
             chipsHlg.childForceExpandWidth = true;
@@ -853,7 +974,7 @@ namespace CuuChau.Lobby
                     $"BotTarget_{targetCount}",
                     chipsRowRt,
                     $"{targetCount}",
-                    15f,
+                    16f,
                     out _botTargetBgs[i],
                     out _botTargetBorders[i],
                     out _botTargetLabels[i],
@@ -873,7 +994,6 @@ namespace CuuChau.Lobby
             fillBtnRt.offsetMin = Vector2.zero;
             fillBtnRt.offsetMax = Vector2.zero;
 
-            // Start Match Primary Cinnabar 9-slice Button (Right)
             var startGo = new GameObject("StartMatchButton", typeof(RectTransform), typeof(Image), typeof(Button), typeof(CanvasGroup));
             startGo.transform.SetParent(inner, false);
             var startRt = startGo.GetComponent<RectTransform>();
@@ -907,35 +1027,60 @@ namespace CuuChau.Lobby
             StretchFull(_startMatchLabel.rectTransform, 14f, 4f);
         }
 
+        private int ResolveActiveSeatCap(int occupiedCount)
+        {
+            return Mathf.Clamp(Mathf.Max(_selectedFillBotTarget, occupiedCount), 4, 8);
+        }
+
         private void SelectBotTarget(int targetCount)
         {
-            _selectedFillBotTarget = targetCount;
+            _selectedFillBotTarget = Mathf.Clamp(targetCount, 4, 8);
             for (int i = 0; i < FillBotOptions.Length; i++)
             {
-                bool active = FillBotOptions[i] == targetCount;
+                bool active = FillBotOptions[i] == _selectedFillBotTarget;
                 if (_botTargetBgs[i] != null)
                 {
-                    _botTargetBgs[i].color = active ? CinnabarFallback : SubSurfaceObsidian;
+                    _botTargetBgs[i].color = active ? ActiveChipBronzeFill : SubSurfaceObsidian;
                 }
                 if (_botTargetBorders[i] != null)
                 {
-                    _botTargetBorders[i].color = active ? GoldIvoryColor : BronzeBorderColor;
+                    _botTargetBorders[i].color = active ? GoldIvoryColor : MutedBronzeBorder;
                 }
                 if (_botTargetLabels[i] != null)
                 {
                     _botTargetLabels[i].color = active ? WarmWhiteColor : MutedGoldColor;
                 }
+                if (_botTargetBtns[i] != null)
+                {
+                    var fb = _botTargetBtns[i].GetComponent<CuuChauPointerFeedback>();
+                    if (fb != null)
+                    {
+                        fb.SetManageGraphicTint(false);
+                        fb.RefreshBaseGraphicColor();
+                    }
+                }
+            }
+
+            int occupiedCount = _currentRoom?.Seats != null ? _currentRoom.Seats.Count : 0;
+            int activeCap = ResolveActiveSeatCap(occupiedCount);
+            if (_seatCountBadgeText != null)
+            {
+                _seatCountBadgeText.text = $"{occupiedCount} / {activeCap} Ghế";
+            }
+
+            for (int i = occupiedCount; i < _seatWidgets.Count; i++)
+            {
+                BindEmptySeatCard(_seatWidgets[i], i, activeCap);
             }
 
             if (_currentRoom != null)
             {
-                int seatCount = _currentRoom.Seats != null ? _currentRoom.Seats.Count : 0;
                 string actingHostId = !string.IsNullOrWhiteSpace(_currentRoom.ActingHostUserId)
                     ? _currentRoom.ActingHostUserId
                     : _currentRoom.OwnerUserId;
                 bool isMeHost = !string.IsNullOrEmpty(_myUserId) && _myUserId == actingHostId;
                 int pending = CountPendingGuests(_currentRoom.Seats, actingHostId);
-                UpdateControlsState(seatCount, isMeHost, pending);
+                UpdateControlsState(occupiedCount, isMeHost, pending);
             }
         }
 
@@ -1009,6 +1154,13 @@ namespace CuuChau.Lobby
             }
         }
 
+        private static Sprite TryGetCatalogSprite(VisualCatalogSO catalog, string fieldName)
+        {
+            if (catalog == null || string.IsNullOrEmpty(fieldName)) return null;
+            FieldInfo fi = typeof(VisualCatalogSO).GetField(fieldName, BindingFlags.Public | BindingFlags.Instance);
+            return fi != null ? fi.GetValue(catalog) as Sprite : null;
+        }
+
         private Button CreateSecondaryButton(
             string name,
             Transform parent,
@@ -1019,24 +1171,35 @@ namespace CuuChau.Lobby
         {
             var borderGo = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             borderGo.transform.SetParent(parent, false);
-            borderGo.GetComponent<Image>().color = BronzeBorderColor;
+            var borderImg = borderGo.GetComponent<Image>();
+            borderImg.color = MutedBronzeBorder;
 
             var innerGo = new GameObject("Inner", typeof(RectTransform), typeof(Image));
             innerGo.transform.SetParent(borderGo.transform, false);
-            StretchFull(innerGo.GetComponent<RectTransform>(), 1.5f, 1.5f);
+            StretchFull(innerGo.GetComponent<RectTransform>(), 1f, 1f);
             var innerImg = innerGo.GetComponent<Image>();
-            innerImg.color = new Color(0.14f, 0.11f, 0.085f, 0.98f);
+            Sprite secSprite = TryGetCatalogSprite(_catalog, "buttonSecondaryEbony9Slice");
+            if (secSprite != null)
+            {
+                innerImg.sprite = secSprite;
+                innerImg.type = Image.Type.Sliced;
+                innerImg.color = Color.white;
+            }
+            else
+            {
+                innerImg.color = EbonyButtonFill;
+            }
             innerImg.raycastTarget = false;
 
             var btn = borderGo.GetComponent<Button>();
-            btn.targetGraphic = innerImg;
+            btn.targetGraphic = borderImg;
             btn.onClick.AddListener(() => onClick?.Invoke());
 
             labelOut = CreateLabel(
                 "Label",
                 innerGo.transform,
                 label,
-                Mathf.Max(15f, fontSize),
+                Mathf.Max(15.5f, fontSize),
                 FontStyles.Bold,
                 GoldIvoryColor,
                 TextAlignmentOptions.Center,
@@ -1058,24 +1221,31 @@ namespace CuuChau.Lobby
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
             borderImg = go.GetComponent<Image>();
-            borderImg.color = BronzeBorderColor;
+            borderImg.color = MutedBronzeBorder;
 
             var innerGo = new GameObject("Inner", typeof(RectTransform), typeof(Image));
             innerGo.transform.SetParent(go.transform, false);
-            StretchFull(innerGo.GetComponent<RectTransform>(), 1.5f, 1.5f);
+            StretchFull(innerGo.GetComponent<RectTransform>(), 1f, 1f);
             innerBg = innerGo.GetComponent<Image>();
+            Sprite chipSprite = TryGetCatalogSprite(_catalog, "chipPlaque9Slice");
+            if (chipSprite != null)
+            {
+                innerBg.sprite = chipSprite;
+                innerBg.type = Image.Type.Sliced;
+            }
             innerBg.color = SubSurfaceObsidian;
             innerBg.raycastTarget = false;
 
             var btn = go.GetComponent<Button>();
-            btn.targetGraphic = innerBg;
+            btn.transition = Selectable.Transition.None;
+            btn.targetGraphic = borderImg;
             btn.onClick.AddListener(() => onClick?.Invoke());
 
             labelTmp = CreateLabel(
                 "Label",
                 innerGo.transform,
                 label,
-                Mathf.Max(15f, fontSize),
+                Mathf.Max(15.5f, fontSize),
                 FontStyles.Bold,
                 MutedGoldColor,
                 TextAlignmentOptions.Center,

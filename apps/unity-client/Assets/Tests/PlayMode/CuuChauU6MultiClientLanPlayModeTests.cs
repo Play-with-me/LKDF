@@ -372,8 +372,8 @@ namespace CuuChau.Tests.PlayMode
                 }
             }
 
-            // Đợi UI ổn định 3 frames, kiểm tra không có biển "Máy Đánh Hộ" hiển thị trên ghế nào, rồi chụp 1080p
-            for (int f = 0; f < 3; f++) yield return null;
+            // Đợi nhịp chia bài xòe quạt khai trận hoàn tất (0.45s), kiểm tra không có biển "Máy Đánh Hộ", rồi chụp 1080p
+            yield return new WaitForSecondsRealtime(0.45f);
             SeatPlaqueView[] plaques = Object.FindObjectsByType<SeatPlaqueView>(FindObjectsSortMode.None);
             for (int i = 0; i < plaques.Length; i++)
             {

@@ -940,27 +940,16 @@ export function createRoomManager(deps: {
           };
         }
 
-        if (record.roomState.status === 'IN_GAME') {
-          return {
-            ok: false,
-            statusCode: 409,
-            code: 'CANNOT_LEAVE_IN_GAME',
-            messageVi: 'Ván đấu đang diễn ra, không thể tự rời ghế giữa chừng.',
-          };
-        }
-
-        const remainingSeats: RoomSeat[] = record.roomState.seats
-          .filter((s) => s.userId !== userId)
-          .map((seat, idx) => ({ ...seat, seatIndex: idx }));
+        const leaverSeat = record.roomState.seats.find((s) => s.userId === userId)!;
+        const otherHumans = record.roomState.seats.filter(
+          (s) => s.userId !== userId && !isPermanentBotUserId(s.userId),
+        );
 
         roomCodeByUserId.delete(userId);
         await deps.persistence.setUserActiveRoom(userId, null);
 
-        const hasHumanRemaining = remainingSeats.some(
-          (s) => !isPermanentBotUserId(s.userId),
-        );
-        if (remainingSeats.length === 0 || !hasHumanRemaining) {
-          for (const leftover of remainingSeats) {
+        if (otherHumans.length === 0) {
+          for (const leftover of record.roomState.seats) {
             roomCodeByUserId.delete(leftover.userId);
           }
           roomsByCode.delete(roomCode);
@@ -969,19 +958,87 @@ export function createRoomManager(deps: {
           return { ok: true, data: { deleted: true, room: null } };
         }
 
+        const nextHostSeat =
+          otherHumans.find((s) => s.connectionStatus === 'ONLINE') ?? otherHumans[0]!;
         const nextOwnerId =
           record.roomState.ownerUserId === userId
-            ? remainingSeats[0]!.userId
+            ? nextHostSeat.userId
             : record.roomState.ownerUserId;
         const nextActingHostId =
           record.roomState.actingHostUserId === userId
-            ? nextOwnerId
+            ? nextHostSeat.userId
             : record.roomState.actingHostUserId;
+
+        if (record.roomState.status === 'IN_GAME') {
+          const botReplacementId = `bot_left_${roomCode.toLowerCase()}_${leaverSeat.seatIndex}_${randomUUID().slice(0, 6)}`;
+          const botDisplayName = leaverSeat.displayName.endsWith('(Máy)')
+            ? leaverSeat.displayName
+            : `${leaverSeat.displayName} (Máy)`;
+
+          const updatedSeats: RoomSeat[] = record.roomState.seats.map((seat) =>
+            seat.userId === userId
+              ? {
+                  ...seat,
+                  userId: botReplacementId,
+                  displayName: botDisplayName,
+                  connectionStatus: 'ONLINE',
+                  isBotTakeover: true,
+                }
+              : seat,
+          );
+
+          record.roomState = {
+            ...record.roomState,
+            ownerUserId: nextOwnerId,
+            actingHostUserId: nextActingHostId,
+            hostDisconnectedAt:
+              record.roomState.ownerUserId === userId ? null : record.roomState.hostDisconnectedAt,
+            seats: updatedSeats,
+          };
+
+          if (record.masterGameState) {
+            record.masterGameState = {
+              ...record.masterGameState,
+              players: record.masterGameState.players.map((p) =>
+                p.userId === userId
+                  ? {
+                      ...p,
+                      userId: botReplacementId,
+                      displayName: botDisplayName,
+                      isBotTakeover: true,
+                    }
+                  : p,
+              ),
+              actionLog: [
+                ...record.masterGameState.actionLog,
+                `${leaverSeat.displayName} đã rời khỏi trận — Máy tiếp quản vị trí này.`,
+              ],
+            };
+          }
+
+          record.updatedAt = new Date(getNowMs()).toISOString();
+          await deps.persistence.saveRoomSnapshot(toSnapshotRecord(record));
+          emitRoomUpdated(roomCode, 'PLAYER_LEFT_TO_BOT');
+
+          return {
+            ok: true,
+            data: {
+              deleted: false,
+              room: buildViewerPayload(record, nextHostSeat.userId),
+            },
+          };
+        }
+
+        const remainingSeats: RoomSeat[] = record.roomState.seats
+          .filter((s) => s.userId !== userId)
+          .map((seat, idx) => ({ ...seat, seatIndex: idx }));
 
         record.roomState = {
           ...record.roomState,
           ownerUserId: nextOwnerId,
           actingHostUserId: nextActingHostId,
+          hostDisconnectedAt:
+            record.roomState.ownerUserId === userId ? null : record.roomState.hostDisconnectedAt,
           seats: remainingSeats,
         };
         record.updatedAt = new Date(getNowMs()).toISOString();
@@ -1373,7 +1430,7 @@ export function createRoomManager(deps: {
             ok: false,
             statusCode: 409,
             code: 'NULLIFICATION_WINDOW_CLOSED',
-            messageVi: 'Đã hết thời gian dùng Vô Giải Khả Kích.',
+            messageVi: 'Đã hết thời gian dùng Chặn Mưu Kế.',
           };
         }
 

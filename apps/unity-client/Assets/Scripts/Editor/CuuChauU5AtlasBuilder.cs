@@ -27,17 +27,33 @@ namespace CuuChau.Editor
         private const string CatalogAssetPath = "Assets/Data/VisualCatalog.asset";
         private const string AppScenePath = "Assets/Scenes/U4_FullGame_App.unity";
         private const string AtlasesDir = "Assets/Art/Atlases";
+        private const string FlowMaskPath = "Assets/Art/ShaderMasks/lobby_flow_mask.png";
+        private const string ExtraMaskPath = "Assets/Art/ShaderMasks/lobby_extra_mask.png";
+        private const string LivingLobbyMatPath = "Assets/Materials/LobbyLivingPainting.mat";
+        private const string LivingLobbyShaderName = "CuuChau/LobbyLivingPainting";
 
         private static readonly string[] NineSlice64Targets =
         {
-            "Assets/Art/UI/card_frame_9slice.png",
             "Assets/Art/UI/seat_frame_9slice.png",
             "Assets/Art/UI/silk_scroll_tooltip_9slice.png",
         };
 
-        private static readonly string[] NineSlice32Targets =
+        private static readonly string[] NineSlice48Targets =
         {
+            "Assets/Art/UI/seat_highlight_hollow_9slice.png",
+        };
+
+        private static readonly string[] NineSlice24Targets =
+        {
+            "Assets/Art/UI/card_frame_9slice.png",
             "Assets/Art/UI/action_button_primary_9slice.png",
+            "Assets/Art/UI/button_secondary_ebony_9slice.png",
+            "Assets/Art/UI/button_danger_9slice.png",
+        };
+
+        private static readonly string[] NineSlice14Targets =
+        {
+            "Assets/Art/UI/chip_plaque_9slice.png",
         };
 
         [MenuItem("CuuChau/Build U5 64-Art & SpriteAtlas Pack")]
@@ -68,13 +84,30 @@ namespace CuuChau.Editor
             Debug.Log("[CuuChauU5AtlasBuilder] Hoàn tất nhập 64 art, kiểm tra 0 sprite null, đóng gói 3 SpriteAtlasV2 và chụp 3 ảnh U5 1080p!");
         }
 
+        [MenuItem("CuuChau/Rebuild Scene & Capture U8 Showcases Fast")]
+        public static void RebuildSceneAndCaptureShowcases()
+        {
+            EnsureDirectories();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            ConfigureLinearMaskTexture(FlowMaskPath);
+            ConfigureLinearMaskTexture(ExtraMaskPath);
+            CuuChauU4AppAssembler.BuildAndCapture();
+            VisualCatalogSO catalog = PopulateAndValidateFullCatalog();
+            AssetDatabase.SaveAssets();
+            CaptureU5Showcases(catalog);
+            EditorSceneManager.OpenScene(AppScenePath, OpenSceneMode.Single);
+            Debug.Log("[CuuChauU5AtlasBuilder] Hoàn tất dựng lại U4_FullGame_App.unity và chụp bộ ảnh U8/U9 đa phân giải!");
+        }
+
         private static void EnsureDirectories()
         {
             string[] dirs =
             {
                 "Assets/Art/UI",
+                "Assets/Art/ShaderMasks",
                 "Assets/Art/Heroes",
                 "Assets/Art/Cards",
+                "Assets/Materials",
                 AtlasesDir,
                 "Assets/Data",
                 "Assets/Scenes",
@@ -91,19 +124,55 @@ namespace CuuChau.Editor
         {
             string repoRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", ".."));
             string u5Root = Path.Combine(repoRoot, "art-studio", "u5-production");
-            if (!Directory.Exists(u5Root))
+            string u8Root = Path.Combine(repoRoot, "art-studio", "u8-craft");
+
+            if (Directory.Exists(u5Root))
             {
-                Debug.LogWarning($"[CuuChauU5AtlasBuilder] Không thấy thư mục {u5Root}; dùng tài nguyên hiện có trong Assets/Art.");
-                return;
+                // Chỉ bổ sung các file còn thiếu để không ghi đè bản tinh chỉnh U8 trong Assets/Art/
+                CopyMissingPngs(Path.Combine(u5Root, "heroes"), "Assets/Art/Heroes");
+                CopyMissingPngs(Path.Combine(u5Root, "cards"), "Assets/Art/Cards");
+
+                string backdropsDir = Path.Combine(u5Root, "backdrops");
+                CopyFileIfMissing(Path.Combine(backdropsDir, "lobby_hall_backdrop.png"), "Assets/Art/UI/lobby_hall_backdrop.png");
+                CopyFileIfMissing(Path.Combine(backdropsDir, "table_board_25d.png"), "Assets/Art/UI/table_board_25d.png");
+                CopyFileIfMissing(Path.Combine(backdropsDir, "card_back_cuu_chau.png"), "Assets/Art/Cards/card_back_cuu_chau.png");
             }
 
-            CopyAllPngs(Path.Combine(u5Root, "heroes"), "Assets/Art/Heroes");
-            CopyAllPngs(Path.Combine(u5Root, "cards"), "Assets/Art/Cards");
+            if (Directory.Exists(u8Root))
+            {
+                CopyAllPngs(Path.Combine(u8Root, "renders"), "Assets/Art/UI");
+                CopyAllPngs(Path.Combine(u8Root, "cards"), "Assets/Art/Cards");
+                CopyAllPngs(Path.Combine(u8Root, "heroes"), "Assets/Art/Heroes");
 
-            string backdropsDir = Path.Combine(u5Root, "backdrops");
-            CopyFileIfExists(Path.Combine(backdropsDir, "lobby_hall_backdrop.png"), "Assets/Art/UI/lobby_hall_backdrop.png");
-            CopyFileIfExists(Path.Combine(backdropsDir, "table_board_25d.png"), "Assets/Art/UI/table_board_25d.png");
-            CopyFileIfExists(Path.Combine(backdropsDir, "card_back_cuu_chau.png"), "Assets/Art/Cards/card_back_cuu_chau.png");
+                string u8Wave2Root = Path.Combine(u8Root, "wave2_art");
+                if (Directory.Exists(u8Wave2Root))
+                {
+                    CopyAllPngs(Path.Combine(u8Wave2Root, "cards"), "Assets/Art/Cards");
+                    CopyAllPngs(Path.Combine(u8Wave2Root, "heroes"), "Assets/Art/Heroes");
+                    CopyFileIfExists(Path.Combine(u8Wave2Root, "lobby_hall_backdrop.png"), "Assets/Art/UI/lobby_hall_backdrop.png");
+                }
+            }
+        }
+
+        private static void CopyMissingPngs(string srcDir, string destDir)
+        {
+            if (!Directory.Exists(srcDir)) return;
+            foreach (string src in Directory.GetFiles(srcDir, "*.png"))
+            {
+                string dest = Path.Combine(destDir, Path.GetFileName(src));
+                if (!File.Exists(dest))
+                {
+                    File.Copy(src, dest, overwrite: false);
+                }
+            }
+        }
+
+        private static void CopyFileIfMissing(string srcPath, string destPath)
+        {
+            if (File.Exists(srcPath) && !File.Exists(destPath))
+            {
+                File.Copy(srcPath, destPath, overwrite: false);
+            }
         }
 
         private static void CopyAllPngs(string srcDir, string destDir)
@@ -131,7 +200,27 @@ namespace CuuChau.Editor
             ConfigureFolderSprites("Assets/Art/Cards", 1024);
 
             foreach (string path in NineSlice64Targets) ApplyNineSliceBorder(path, 64f);
-            foreach (string path in NineSlice32Targets) ApplyNineSliceBorder(path, 32f);
+            foreach (string path in NineSlice48Targets) ApplyNineSliceBorder(path, 48f);
+            foreach (string path in NineSlice24Targets) ApplyNineSliceBorder(path, 24f);
+            foreach (string path in NineSlice14Targets) ApplyNineSliceBorder(path, 14f);
+            ConfigureLinearMaskTexture(FlowMaskPath);
+            ConfigureLinearMaskTexture(ExtraMaskPath);
+        }
+
+        private static void ConfigureLinearMaskTexture(string assetPath)
+        {
+            var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            if (importer == null) return;
+
+            importer.textureType = TextureImporterType.Default;
+            importer.sRGBTexture = false;
+            importer.alphaSource = TextureImporterAlphaSource.None;
+            importer.mipmapEnabled = false;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.filterMode = FilterMode.Bilinear;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
         }
 
         private static void ConfigureFolderSprites(string folder, int maxTextureSize)
@@ -160,7 +249,13 @@ namespace CuuChau.Editor
             if (importer == null) return;
 
             var border = new Vector4(borderPx, borderPx, borderPx, borderPx);
+            var texSettings = new TextureImporterSettings();
+            importer.ReadTextureSettings(texSettings);
+            texSettings.spriteMeshType = SpriteMeshType.FullRect;
+            texSettings.spriteBorder = border;
+            importer.SetTextureSettings(texSettings);
             importer.spriteBorder = border;
+            importer.GetSourceTextureWidthAndHeight(out int texW, out int texH);
 
             var factory = new SpriteDataProviderFactories();
             factory.Init();
@@ -171,6 +266,10 @@ namespace CuuChau.Editor
                 SpriteRect[] rects = dataProvider.GetSpriteRects();
                 if (rects != null && rects.Length > 0)
                 {
+                    if (texW > 0 && texH > 0)
+                    {
+                        rects[0].rect = new Rect(0f, 0f, texW, texH);
+                    }
                     rects[0].alignment = SpriteAlignment.Center;
                     rects[0].pivot = new Vector2(0.5f, 0.5f);
                     rects[0].border = border;
@@ -193,6 +292,9 @@ namespace CuuChau.Editor
             var missingAssets = new List<string>();
 
             catalog.lobbyHallBackdrop = LoadRequiredSprite("Assets/Art/UI/lobby_hall_backdrop.png", missingAssets);
+            catalog.lobbyFlowMask = LoadRequiredTexture2D(FlowMaskPath, missingAssets);
+            catalog.lobbyExtraMask = LoadRequiredTexture2D(ExtraMaskPath, missingAssets);
+            catalog.lobbyLivingMaterial = EnsureLivingLobbyMaterial(catalog.lobbyFlowMask, catalog.lobbyExtraMask);
             catalog.tableBoard25D = LoadRequiredSprite("Assets/Art/UI/table_board_25d.png", missingAssets);
             catalog.cardBackCuuChau = LoadRequiredSprite("Assets/Art/Cards/card_back_cuu_chau.png", missingAssets);
 
@@ -249,6 +351,43 @@ namespace CuuChau.Editor
                 missingAssets.Add(assetPath);
             }
             return sprite;
+        }
+
+        private static Texture2D LoadRequiredTexture2D(string assetPath, List<string> missingAssets)
+        {
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+            if (tex == null)
+            {
+                missingAssets.Add(assetPath);
+            }
+            return tex;
+        }
+
+        private static Material EnsureLivingLobbyMaterial(Texture2D flowMask, Texture2D extraMask)
+        {
+            Shader shader = Shader.Find(LivingLobbyShaderName);
+            if (shader == null)
+            {
+                Debug.LogWarning($"[CuuChauU5AtlasBuilder] Chưa tìm thấy shader {LivingLobbyShaderName}.");
+                return null;
+            }
+
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(LivingLobbyMatPath);
+            if (mat == null)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, LivingLobbyMatPath);
+            }
+            else if (mat.shader != shader)
+            {
+                mat.shader = shader;
+            }
+
+            if (flowMask != null) mat.SetTexture("_FlowMaskTex", flowMask);
+            if (extraMask != null) mat.SetTexture("_ExtraMaskTex", extraMask);
+            mat.SetVector("_BackdropUvRect", new Vector4(0f, 0f, 1f, 1f));
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         private static void BuildAndPackSpriteAtlases()
@@ -320,6 +459,10 @@ namespace CuuChau.Editor
             var director = UnityEngine.Object.FindAnyObjectByType<CuuChauMatchDirector>();
             var table = UnityEngine.Object.FindAnyObjectByType<ArenaTableController>();
             var hud = UnityEngine.Object.FindAnyObjectByType<ArenaHudController>();
+            var skillTray = UnityEngine.Object.FindAnyObjectByType<HeroSkillTrayView>(FindObjectsInactive.Include);
+            var selectionStage = UnityEngine.Object.FindAnyObjectByType<TacticalSelectionStageView>(FindObjectsInactive.Include);
+            var coachOverlay = UnityEngine.Object.FindAnyObjectByType<BeginnerCoachOverlayView>(FindObjectsInactive.Include);
+            var vfxOverlay = UnityEngine.Object.FindAnyObjectByType<CuuChau.VFX.VfxBurstOverlay>(FindObjectsInactive.Include);
             var fan = UnityEngine.Object.FindAnyObjectByType<ArcFanHandLayout>();
             var lobby = UnityEngine.Object.FindAnyObjectByType<LobbyHallView>();
             var waiting = UnityEngine.Object.FindAnyObjectByType<WaitingRoomView>();
@@ -335,13 +478,22 @@ namespace CuuChau.Editor
             }
 
             director.BuildViewsFromSerializedAssets();
+            if (skillTray == null) skillTray = UnityEngine.Object.FindAnyObjectByType<HeroSkillTrayView>(FindObjectsInactive.Include);
+            if (selectionStage == null) selectionStage = UnityEngine.Object.FindAnyObjectByType<TacticalSelectionStageView>(FindObjectsInactive.Include);
+            if (coachOverlay == null) coachOverlay = UnityEngine.Object.FindAnyObjectByType<BeginnerCoachOverlayView>(FindObjectsInactive.Include);
+            if (vfxOverlay == null) vfxOverlay = UnityEngine.Object.FindAnyObjectByType<CuuChau.VFX.VfxBurstOverlay>(FindObjectsInactive.Include);
 
             if (waiting != null) waiting.SetVisible(false);
             if (referee != null) referee.SetVisible(false);
             if (handbook != null) handbook.SetVisible(false);
             if (summary != null) summary.SetVisible(false);
+            if (skillTray != null) skillTray.gameObject.SetActive(false);
+            if (selectionStage != null) selectionStage.Hide();
+            if (coachOverlay != null) coachOverlay.EndSession();
+            if (vfxOverlay != null) vfxOverlay.HideGlobalScrollBanner();
+            hud.SetCenterPilesVisible(true);
 
-            // 1. Sảnh Đại Điện U5 với lobby_hall_backdrop.png (ẩn hẳn HUD/bàn nền để không rò chữ mờ qua nền 0.96 alpha)
+            // 1. Sảnh Đại Điện U5/U8 với lobby_hall_backdrop.png (ẩn hẳn HUD/bàn nền để không rò chữ mờ qua nền 0.96 alpha)
             SetShowcaseCanvasGroup(table.gameObject, 0f, false);
             SetShowcaseCanvasGroup(hud.gameObject, 0f, false);
             SetShowcaseCanvasGroup(fan.gameObject, 0f, false);
@@ -351,6 +503,16 @@ namespace CuuChau.Editor
             draft.SetVisible(false);
             RebuildCanvas(canvas);
             CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u5_lobby_1080p.png", 1920, 1080);
+            CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u9_lobby_960x600.png", 960, 600);
+
+            var settingsModal = UnityEngine.Object.FindAnyObjectByType<CuuChauSettingsModalView>(FindObjectsInactive.Include);
+            if (settingsModal != null)
+            {
+                settingsModal.SetVisible(true, inMatchContext: false);
+                RebuildCanvas(canvas);
+                CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u9_lobby_settings_1080p.png", 1920, 1080);
+                settingsModal.SetVisible(false, inMatchContext: false);
+            }
 
             // 2. Chọn Tướng 3-chọn-1 trên nền bàn đấu làm mờ đúng chuẩn SetArenaDimmedForOverlay(true)
             lobby.SetVisible(false);
@@ -365,18 +527,78 @@ namespace CuuChau.Editor
             RebuildCanvas(canvas);
             CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u5_hero_draft_1080p.png", 1920, 1080);
 
-            // 3. Bàn đấu 8 người hình móng ngựa sáng rõ khớp trận thật (khôi phục CanvasGroup alpha=1 cho bàn, HUD & quạt bài)
+            // 3. Bàn đấu 8 người hình móng ngựa + Khay Tuyệt Kỹ nổi trên ghế ở cả 3 độ phân giải (1080p, 720p, 960x600)
             draft.SetVisible(false);
             SetShowcaseCanvasGroup(table.gameObject, 1f, true);
             SetShowcaseCanvasGroup(hud.gameObject, 1f, true);
             SetShowcaseCanvasGroup(fan.gameObject, 1f, true);
             table.PopulateDemoPreview(totalSeats: 8, targetedSeatIndex: 3);
             hud.PopulateDemoPreview();
+            hud.SetCenterPilesVisible(true);
+            if (selectionStage != null) selectionStage.Hide();
+            if (skillTray != null)
+            {
+                SetShowcaseCanvasGroup(skillTray.gameObject, 1f, true);
+                skillTray.PopulateDemoPreview();
+            }
             fan.PopulateDemoHand(hoveredIndex: -1);
             RebuildCanvas(canvas);
             CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u5_arena_8p_showcase_1080p.png", 1920, 1080);
+            CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u8_arena_8p_720p.png", 1280, 720);
+            CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u8_arena_8p_960x600.png", 960, 600);
 
-            Debug.Log($"[CuuChauU5AtlasBuilder] Đã chụp đủ 3 ảnh U5 1080p (catalog heroes={catalog.heroPortraits.Count}, cards={catalog.cardArts.Count}).");
+            // 4. Khay Chọn Bài Giữa Bàn (TacticalSelectionStageView) mở trên bàn 8P — giữ nguyên quạt bài tay ở cả 1080p & 960x600!
+            if (selectionStage != null)
+            {
+                hud.SetCenterPilesVisible(false);
+                SetShowcaseCanvasGroup(selectionStage.gameObject, 1f, true);
+                selectionStage.SetReducedMotion(true);
+                selectionStage.PopulateDemoPreview();
+                RebuildCanvas(canvas);
+                CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u8_selection_stage_1080p.png", 1920, 1080);
+                CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u8_selection_stage_960x600.png", 960, 600);
+                selectionStage.Hide();
+                hud.SetCenterPilesVisible(true);
+            }
+
+            // 5. Wave 3: Ván Tập 90 Giây (Coachmark Mốc 3/6 góc dưới-phải) + Biểu Ngữ Đại Chiêu Cẩm Nang Toàn Bàn ở cả 1080p & 960x600!
+            if (coachOverlay != null && vfxOverlay != null)
+            {
+                hud.SetCenterPilesVisible(true);
+                table.PopulateDemoPreview(totalSeats: 4, targetedSeatIndex: 2);
+                coachOverlay.PopulateDemoPreview(milestoneNumber: 3);
+                vfxOverlay.PreviewGlobalScrollBannerImmediate(
+                    "CẨM NANG TOÀN BÀN",
+                    "MƯA TÊN BÀN",
+                    "Mọi người chơi khác phải đánh Né Đòn để tránh, nếu không sẽ mất 1 máu",
+                    catalog.FindCardArt("van_tien_te_phat"),
+                    isJadeSupportTheme: false,
+                    frame9SliceSprite: catalog.chipPlaque9Slice);
+                RebuildCanvas(canvas);
+                CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u8_wave3_coach_and_scroll_1080p.png", 1920, 1080);
+                CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u8_wave3_coach_and_scroll_960x600.png", 960, 600);
+                coachOverlay.EndSession();
+                vfxOverlay.HideGlobalScrollBanner();
+                table.PopulateDemoPreview(totalSeats: 8, targetedSeatIndex: 3);
+            }
+
+            // 6. Sổ Tay 3 Tab có thanh tìm kiếm tiếng Việt không dấu + bộ lọc nhanh (1080p)
+            if (handbook != null)
+            {
+                if (skillTray != null) SetShowcaseCanvasGroup(skillTray.gameObject, 0.12f, false);
+                SetShowcaseCanvasGroup(table.gameObject, 0.12f, false);
+                SetShowcaseCanvasGroup(hud.gameObject, 0.12f, false);
+                SetShowcaseCanvasGroup(fan.gameObject, 0f, false);
+                handbook.SetVisible(true);
+                handbook.SelectTab(1);
+                handbook.SetSearchQuery(string.Empty);
+                RebuildCanvas(canvas);
+                CuuChauU1SliceBuilder.CaptureCameraToPng("Screenshots/u8_handbook_1080p.png", 1920, 1080);
+                handbook.SelectTab(0);
+                handbook.SetVisible(false);
+            }
+
+            Debug.Log($"[CuuChauU5AtlasBuilder] Đã chụp đủ bộ ảnh U5/U8 đa phân giải (catalog heroes={catalog.heroPortraits.Count}, cards={catalog.cardArts.Count}).");
         }
 
         private static void SetShowcaseCanvasGroup(GameObject target, float alpha, bool interactable)

@@ -24,13 +24,18 @@ const ALL_SUITS: readonly Suit[] = ['SPADE', 'HEART', 'CLUB', 'DIAMOND'];
 const NON_HOSTILE_ALLY_SCROLL_NAMES_VI: ReadonlySet<string> = new Set([
   'Đào Viên Kết Nghĩa',
   'Hội Minh Tụ Nghĩa',
+  'Hồi Máu Cả Bàn',
   'Ngũ Cốc Phong Đăng',
   'Thiên Bảo Xuất Thế',
+  'Mở Kho Chia Bài',
   'Vô Trung Sinh Hữu',
   'Tụ Khí Quyết',
+  'Rút 2 Lá',
   'Chân Khí Hộ Thể',
+  'Dưỡng Sức Hồi Máu',
   'Vô Giải Khả Kích',
   'Hóa Giải Chân Khí',
+  'Chặn Mưu Kế',
 ]);
 
 const CARD_KEEP_PRIORITY: Readonly<Record<string, number>> = {
@@ -108,6 +113,7 @@ function inferHostilityTowardLord(view: PlayerViewState): Map<number, number> {
       if (
         line.includes('Đào cứu') ||
         line.includes('Hồi Xuân') ||
+        line.includes('Thuốc Hồi Máu') ||
         line.includes('Nhân Đức') ||
         line.includes('Thanh Nang') ||
         line.includes('Kết Hôn')
@@ -116,14 +122,21 @@ function inferHostilityTowardLord(view: PlayerViewState): Map<number, number> {
       } else if (
         line.includes('Sát') ||
         line.includes('Trảm') ||
+        line.includes('Đánh Chém') ||
+        line.includes('Xuyên Giáp') ||
         line.includes('Quyết Đấu') ||
         line.includes('Lôi Đài') ||
+        line.includes('Đấu Tay Đôi') ||
         line.includes('Kinh Lôi') ||
+        line.includes('Sét Đánh') ||
         line.includes('Thuận Thủ') ||
         line.includes('Thám Nang') ||
+        line.includes('Lấy Bài Gần') ||
         line.includes('Quá Hà') ||
         line.includes('Phá Trận') ||
-        line.includes('Lạc Bất')
+        line.includes('Phá Bỏ Bài') ||
+        line.includes('Lạc Bất') ||
+        line.includes('Bùa Khóa Lượt')
       ) {
         scores.set(p.seatIndex, (scores.get(p.seatIndex) ?? 0) + 50);
       }

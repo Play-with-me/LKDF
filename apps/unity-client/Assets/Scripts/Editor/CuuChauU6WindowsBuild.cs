@@ -11,7 +11,7 @@ using UnityEngine.Rendering;
 namespace CuuChau.Editor
 {
     /// <summary>
-    /// Chặng U6: Cấu hình PlayerSettings Windows x64 (Mono2x, Minimal stripping, 1280x720 Windowed),
+    /// Chặng U6/U9: Cấu hình PlayerSettings Windows x64 (Mono2x, Minimal stripping, FullScreenWindow không viền),
     /// đóng gói SpriteAtlasV2 cho Windows và xuất bản chạy độc lập Builds/Windows/CuuChauAnKiem.exe.
     /// </summary>
     public static class CuuChauU6WindowsBuild
@@ -83,7 +83,9 @@ namespace CuuChau.Editor
             PlayerSettings.bundleVersion = "0.6.0";
             PlayerSettings.defaultScreenWidth = 1280;
             PlayerSettings.defaultScreenHeight = 720;
-            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.defaultIsNativeResolution = true;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.allowFullscreenSwitch = true;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = true;
             // Tránh treo khởi động do dịch vụ Windows.Gaming.Input / GameInputRedistService trên Windows 11

@@ -330,8 +330,8 @@ describe('Bước 1 — Đồng bộ Cửu Châu 112 Lá trên Phòng Online & V
     const tuKhiQuyet = deck.find((c) => c.cardKey === 'vo_trung_sinh_huu')!;
     const hoaGiai = deck.find((c) => c.cardKey === 'vo_giai_kha_kich')!;
     const phaTran = deck.find((c) => c.cardKey === 'qua_ha_sai_cau')!;
-    expect(tuKhiQuyet.nameVi).toBe('Tụ Khí Quyết');
-    expect(hoaGiai.nameVi).toBe('Hóa Giải Chân Khí');
+    expect(tuKhiQuyet.nameVi).toBe('Rút 2 Lá');
+    expect(hoaGiai.nameVi).toBe('Chặn Mưu Kế');
 
     const usedIds = new Set([tuKhiQuyet.id, hoaGiai.id, phaTran.id]);
     const cleanDeck = deck.filter((c) => !usedIds.has(c.id));

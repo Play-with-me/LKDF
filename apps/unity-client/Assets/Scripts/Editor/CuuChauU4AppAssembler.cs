@@ -173,13 +173,21 @@ namespace CuuChau.Editor
             var tableCtrl = CreateStretchNode<ArenaTableController>("ArenaTableRoot", stageGo.transform);
             var hudCtrl = CreateStretchNode<ArenaHudController>("ArenaHudRoot", stageGo.transform);
 
+            var skillTrayGo = new GameObject("HeroSkillTrayRoot", typeof(RectTransform), typeof(HeroSkillTrayView));
+            skillTrayGo.transform.SetParent(stageGo.transform, false);
+            var skillTray = skillTrayGo.GetComponent<HeroSkillTrayView>();
+
+            var selStageGo = new GameObject("TacticalSelectionStageRoot", typeof(RectTransform), typeof(TacticalSelectionStageView));
+            selStageGo.transform.SetParent(stageGo.transform, false);
+            var selStage = selStageGo.GetComponent<TacticalSelectionStageView>();
+
             var fanGo = new GameObject("ArcFanHandRoot", typeof(RectTransform), typeof(ArcFanHandLayout));
             fanGo.transform.SetParent(stageGo.transform, false);
             var fanRect = fanGo.GetComponent<RectTransform>();
             fanRect.anchorMin = new Vector2(0.5f, 0f);
             fanRect.anchorMax = new Vector2(0.5f, 0f);
             fanRect.pivot = new Vector2(0.5f, 0.5f);
-            fanRect.anchoredPosition = new Vector2(-18f, 192f);
+            fanRect.anchoredPosition = new Vector2(20f, 192f);
             fanRect.sizeDelta = new Vector2(1160f, 320f);
             var fanLayout = fanGo.GetComponent<ArcFanHandLayout>();
 
@@ -204,6 +212,7 @@ namespace CuuChau.Editor
             var lobbyHall = CreateStretchNode<LobbyHallView>("LobbyHallRoot", canvasGo.transform);
             var waitingRoom = CreateStretchNode<WaitingRoomView>("WaitingRoomRoot", canvasGo.transform);
             var heroDraftModal = CreateStretchNode<HeroDraftModalView>("HeroDraftModalRoot", canvasGo.transform);
+            var coachOverlay = CreateStretchNode<BeginnerCoachOverlayView>("BeginnerCoachOverlayRoot", canvasGo.transform);
             var refereeModal = CreateStretchNode<RefereeModalView>("RefereeModalRoot", canvasGo.transform);
             var handbookModal = CreateStretchNode<HandbookModalView>("HandbookModalRoot", canvasGo.transform);
             var summaryModal = CreateStretchNode<MatchSummaryModalView>("MatchSummaryModalRoot", canvasGo.transform);
@@ -213,6 +222,8 @@ namespace CuuChau.Editor
                 catalog, sidecar, wsClient, audioCtrl,
                 tableCtrl, hudCtrl, fanLayout, silkArrow, tooltipView, feelCtrl, vfxOverlay,
                 lobbyHall, waitingRoom, heroDraftModal, refereeModal, handbookModal, summaryModal, stageRect);
+            director.AssignWave2Views(skillTray, selStage);
+            director.AssignWave3Views(coachOverlay);
             director.AutoStartOnStart = true;
 
             if (initializeHierarchyNow)

@@ -14,7 +14,8 @@ namespace CuuChau.VFX
 
     /// <summary>
     /// Bộ điều phối Game Feel 4 pha (Anticipation -> Hit-stop -> Trauma-squared Shake -> Follow-through)
-    /// cho bàn đấu uGUI 2.5D. Hỗ trợ ReducedMotion và đảm bảo luôn khôi phục Time.timeScale = 1f.
+    /// cho bàn đấu uGUI 2.5D. Hỗ trợ ReducedMotion, gộp xung AoE 0.09s chống giật nhiều mục tiêu
+    /// và đảm bảo luôn khôi phục Time.timeScale = 1f.
     /// </summary>
     public sealed class ArenaFeelController : MonoBehaviour
     {
@@ -37,6 +38,9 @@ namespace CuuChau.VFX
         private static readonly int ReducedMotionShaderId = Shader.PropertyToID("_ReducedMotion");
         private static readonly int GlobalReducedMotionShaderId = Shader.PropertyToID("_GlobalReducedMotion");
         private const float MaxCumulativeTrauma = 0.78f;
+        private const float AoeCoalesceCooldownSec = 0.09f;
+        private const float MaxCoalescedHitTrauma = 0.42f;
+        private const float CoalescedHitTraumaStep = 0.025f;
 
         private Vector2 _restAnchoredPos = Vector2.zero;
         private Vector3 _restScale = Vector3.one;
@@ -44,6 +48,9 @@ namespace CuuChau.VFX
         private bool _hasTarget;
 
         private float _trauma;
+        private float _pendingFeelTrauma;
+        private bool _feelTraumaCommitted;
+        private float _lastFeelRealtime = -10f;
         private float _noiseClock;
         private float _punchScaleOffset;
         private int _actionToken;
@@ -98,6 +105,7 @@ namespace CuuChau.VFX
             if (reducedMotion)
             {
                 _trauma = 0f;
+                _pendingFeelTrauma = 0f;
                 _punchScaleOffset = 0f;
                 RestoreTimeScaleIfOwned();
                 ResetTargetTransform();
@@ -118,6 +126,26 @@ namespace CuuChau.VFX
                 SetShakeTarget(shakeTarget);
             }
 
+            float now = Time.realtimeSinceStartup;
+            if (now - _lastFeelRealtime < AoeCoalesceCooldownSec && _activeFeelRoutine != null)
+            {
+                // Gộp xung AoE (ví dụ 7 mục tiêu trúng Vạn Kiếm / Loạn Tiễn cùng lúc) mượt tới trần 0.42f, không khởi động lại Coroutine
+                if (!reducedMotion)
+                {
+                    if (!_feelTraumaCommitted)
+                    {
+                        _pendingFeelTrauma = Mathf.Min(MaxCoalescedHitTrauma, _pendingFeelTrauma + CoalescedHitTraumaStep);
+                    }
+                    else
+                    {
+                        _trauma = Mathf.Clamp(Mathf.Min(MaxCoalescedHitTrauma, _trauma + CoalescedHitTraumaStep), 0f, MaxCumulativeTrauma);
+                    }
+                }
+                return;
+            }
+
+            _lastFeelRealtime = now;
+
             if (_activeFeelRoutine != null)
             {
                 StopCoroutine(_activeFeelRoutine);
@@ -127,8 +155,27 @@ namespace CuuChau.VFX
             // Ensure Time.timeScale does not remain stuck if an earlier feel routine was interrupted.
             RestoreTimeScaleIfOwned();
 
+            GetFeelProfile(
+                kind,
+                out float anticipationScaleDip,
+                out bool useTimeScaleHitStop,
+                out float traumaAmount,
+                out float followThroughBoost,
+                out Color tintColor,
+                out float tintPeakAlpha
+            );
+
+            _pendingFeelTrauma = traumaAmount;
+            _feelTraumaCommitted = false;
+
             int token = ++_actionToken;
-            _activeFeelRoutine = StartCoroutine(ExecuteFourPhaseRoutine(kind, token));
+            _activeFeelRoutine = StartCoroutine(ExecuteFourPhaseRoutine(
+                token,
+                anticipationScaleDip,
+                useTimeScaleHitStop,
+                followThroughBoost,
+                tintColor,
+                tintPeakAlpha));
         }
 
         private void Update()
@@ -163,18 +210,14 @@ namespace CuuChau.VFX
             }
         }
 
-        private IEnumerator ExecuteFourPhaseRoutine(ActionFeelKind kind, int token)
+        private IEnumerator ExecuteFourPhaseRoutine(
+            int token,
+            float anticipationScaleDip,
+            bool useTimeScaleHitStop,
+            float followThroughBoost,
+            Color tintColor,
+            float tintPeakAlpha)
         {
-            GetFeelProfile(
-                kind,
-                out float anticipationScaleDip,
-                out bool useTimeScaleHitStop,
-                out float traumaAmount,
-                out float followThroughBoost,
-                out Color tintColor,
-                out float tintPeakAlpha
-            );
-
             // Phase 1: Anticipation (40ms subtle inward tension)
             float antElapsed = 0f;
             while (antElapsed < anticipationDuration)
@@ -190,7 +233,7 @@ namespace CuuChau.VFX
 
             if (token != _actionToken) yield break;
 
-            // Phase 2: Hit-stop (45ms Time.timeScale = 0.05f or unscaled beat for UI safety)
+            // Phase 2: Hit-stop (chỉ đóng băng Time.timeScale cho sự kiện đặc biệt; HitSlash chạy unscaled mượt 0 khựng)
             if (useTimeScaleHitStop && !reducedMotion)
             {
                 int myStopId = ++_hitStopToken;
@@ -204,17 +247,14 @@ namespace CuuChau.VFX
                     _ownsTimeScaleFreeze = false;
                 }
             }
-            else
-            {
-                yield return new WaitForSecondsRealtime(hitStopDuration);
-            }
 
             if (token != _actionToken) yield break;
 
             // Phase 3: Trauma-squared camera/tabletop shake + gentle color cue
+            _feelTraumaCommitted = true;
             if (!reducedMotion)
             {
-                _trauma = Mathf.Clamp(_trauma + traumaAmount, 0f, MaxCumulativeTrauma);
+                _trauma = Mathf.Clamp(_trauma + _pendingFeelTrauma, 0f, MaxCumulativeTrauma);
                 TriggerTintPulse(tintColor, tintPeakAlpha, followThroughDuration);
             }
             else
@@ -293,12 +333,12 @@ namespace CuuChau.VFX
             switch (kind)
             {
                 case ActionFeelKind.HitSlash:
-                    anticipationScaleDip = 0.012f;
-                    useTimeScaleHitStop = true;
-                    traumaAmount = 0.56f;
-                    followThroughBoost = 0.018f;
-                    tintColor = new Color(0.86f, 0.22f, 0.14f, 0f);
-                    tintPeakAlpha = 0.22f;
+                    anticipationScaleDip = 0.010f;
+                    useTimeScaleHitStop = false;
+                    traumaAmount = 0.27f;
+                    followThroughBoost = 0.015f;
+                    tintColor = new Color(0.82f, 0.23f, 0.16f, 0f);
+                    tintPeakAlpha = 0.18f;
                     break;
 
                 case ActionFeelKind.HealJade:
@@ -313,10 +353,10 @@ namespace CuuChau.VFX
                 case ActionFeelKind.NullifySeal:
                     anticipationScaleDip = 0.010f;
                     useTimeScaleHitStop = true;
-                    traumaAmount = 0.38f;
+                    traumaAmount = 0.36f;
                     followThroughBoost = 0.014f;
-                    tintColor = new Color(0.95f, 0.78f, 0.32f, 0f);
-                    tintPeakAlpha = 0.20f;
+                    tintColor = new Color(0.92f, 0.76f, 0.34f, 0f);
+                    tintPeakAlpha = 0.18f;
                     break;
 
                 case ActionFeelKind.TurnChime:
@@ -368,6 +408,7 @@ namespace CuuChau.VFX
         {
             _actionToken++;
             _trauma = 0f;
+            _pendingFeelTrauma = 0f;
             _punchScaleOffset = 0f;
             RestoreTimeScaleIfOwned();
             ResetTargetTransform();
@@ -378,6 +419,7 @@ namespace CuuChau.VFX
         {
             _actionToken++;
             _trauma = 0f;
+            _pendingFeelTrauma = 0f;
             _punchScaleOffset = 0f;
             Time.timeScale = 1f;
             _ownsTimeScaleFreeze = false;

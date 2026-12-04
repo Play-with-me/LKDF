@@ -95,6 +95,7 @@ namespace CuuChau.Net
         public void Disconnect()
         {
             _intentionalClose = true;
+            _subscribedRoomCode = null;
             CleanupSocket();
         }
 

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using CuuChau.Data;
 using CuuChau.Net;
 using TMPro;
@@ -10,9 +9,10 @@ using UnityEngine.UI;
 namespace CuuChau.Arena
 {
     /// <summary>
-    /// Lưới 4 ô trang bị ngửa (Vũ Khí, Phòng Cụ, Ngựa +1, Ngựa -1) trên mỗi ghế đấu.
-    /// Tuân thủ cỡ chữ >= 15f, hiển thị rõ tầm vũ khí ("Tầm: X") hoặc nhãn mờ "Trống",
-    /// và hỗ trợ tooltip hook + callback hover.
+    /// Lưới trang bị ngửa (Vũ Khí, Phòng Cụ, Ngựa +1, Ngựa -1) trên mỗi ghế đấu.
+    /// Ẩn hoàn toàn các ô trống để triệt tiêu 32 hộp rỗng gây nhiễu thị giác;
+    /// khi trang bị dùng duy nhất bảng màu Gỗ Mun & Đồng Cổ thống nhất (#16110E + #DFB664),
+    /// đồng thời cho phép click xuyên lên ghế mục tiêu mà không bị nuốt sự kiện chuột.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EquipmentSlotGrid : MonoBehaviour
@@ -23,6 +23,15 @@ namespace CuuChau.Arena
             Armor = 1,
             PlusOneHorse = 2,
             MinusOneHorse = 3,
+        }
+
+        private sealed class SlotHoverRelay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        {
+            public Action OnEntered;
+            public Action OnExited;
+
+            public void OnPointerEnter(PointerEventData eventData) => OnEntered?.Invoke();
+            public void OnPointerExit(PointerEventData eventData) => OnExited?.Invoke();
         }
 
         private sealed class SlotView
@@ -38,28 +47,12 @@ namespace CuuChau.Arena
             public string TooltipSummary;
         }
 
-        private static readonly Color EmptyBgColor = new(0.045f, 0.040f, 0.035f, 0.26f);
-        private static readonly Color EmptyInnerColor = new(0.045f, 0.040f, 0.035f, 0.32f);
-        private static readonly Color EmptyBorderColor = new(0.36f, 0.30f, 0.22f, 0.20f);
-        private static readonly Color EmptyTextColor = new(0.68f, 0.63f, 0.54f, 0.42f);
-
-        private static readonly Color EquippedBgColor = new(0.085f, 0.075f, 0.062f, 0.90f);
-        private static readonly Color EquippedInnerColor = new(0.050f, 0.045f, 0.040f, 0.92f);
-        private static readonly Color WeaponBorderColor = new(0.84f, 0.66f, 0.30f, 0.85f);
-        private static readonly Color ArmorBorderColor = new(0.42f, 0.72f, 0.84f, 0.85f);
-        private static readonly Color PlusHorseBorderColor = new(0.36f, 0.78f, 0.56f, 0.85f);
-        private static readonly Color MinusHorseBorderColor = new(0.86f, 0.42f, 0.32f, 0.85f);
-
-        private static readonly Color WeaponTextColor = new(0.97f, 0.90f, 0.72f, 1f);
-        private static readonly Color ArmorTextColor = new(0.82f, 0.93f, 0.98f, 1f);
-        private static readonly Color PlusHorseTextColor = new(0.76f, 0.95f, 0.83f, 1f);
-        private static readonly Color MinusHorseTextColor = new(0.98f, 0.81f, 0.72f, 1f);
-
         private readonly SlotView[] _slots = new SlotView[4];
         private GridLayoutGroup _grid;
         private VisualCatalogSO _catalog;
         private TMP_FontAsset _sansFont;
         private TMP_FontAsset _monoFont;
+        private bool _isViewerSeat;
         private bool _built;
 
         public Func<string, string> TooltipFormatter { get; set; }
@@ -79,11 +72,13 @@ namespace CuuChau.Arena
 
             _grid = GetComponent<GridLayoutGroup>();
             if (_grid == null) _grid = gameObject.AddComponent<GridLayoutGroup>();
-            _grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            _grid.startCorner = GridLayoutGroup.Corner.LowerLeft;
+            _grid.startAxis = GridLayoutGroup.Axis.Vertical;
+            _grid.constraint = GridLayoutGroup.Constraint.FixedRowCount;
             _grid.constraintCount = 2;
-            _grid.spacing = new Vector2(4f, 4f);
-            _grid.childAlignment = TextAnchor.MiddleCenter;
-            _grid.cellSize = new Vector2(180f, 24f);
+            _grid.spacing = new Vector2(5f, 4f);
+            _grid.childAlignment = TextAnchor.LowerLeft;
+            _grid.cellSize = new Vector2(168f, 22f);
 
             for (int i = 0; i < 4; i++)
             {
@@ -93,6 +88,20 @@ namespace CuuChau.Arena
 
             _built = true;
             BindEquipments(null, _catalog);
+        }
+
+        public void SetIsViewerSeat(bool isViewer)
+        {
+            _isViewerSeat = isViewer;
+            if (!_built) return;
+
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i] != null)
+                {
+                    BindSingleSlot(_slots[i], _slots[i].BoundCard);
+                }
+            }
         }
 
         public void SetCellSize(Vector2 cellSize)
@@ -116,39 +125,56 @@ namespace CuuChau.Arena
 
         private void BindSingleSlot(SlotView slot, CardInstanceDto card)
         {
-            if (slot == null) return;
+            if (slot == null || slot.Root == null) return;
             slot.BoundCard = card;
 
-            if (card == null || string.IsNullOrEmpty(card.CardKey))
+            bool hasCard = card != null && !string.IsNullOrEmpty(card.CardKey);
+            if (!hasCard)
             {
-                slot.Background.color = EmptyBgColor;
-                if (slot.InnerFill != null) slot.InnerFill.color = EmptyInnerColor;
-                slot.Border.color = EmptyBorderColor;
-                slot.SuitIcon.enabled = false;
-                slot.Label.color = EmptyTextColor;
-                slot.Label.rectTransform.offsetMin = new Vector2(8f, 0f);
-                slot.Label.text = GetEmptyLabel(slot.Kind);
                 slot.TooltipSummary = string.Empty;
+                slot.Root.gameObject.SetActive(false);
                 return;
             }
+
+            slot.Root.gameObject.SetActive(true);
 
             string fullDisplayName = ResolveDisplayName(card.CardKey, card.NameVi);
             string compactName = ResolveCompactName(card.CardKey, card.NameVi);
             string formattedRank = FormatCardRank(card.Rank);
             string rankPrefix = string.IsNullOrEmpty(formattedRank) ? string.Empty : $"{formattedRank} ";
 
-            slot.Background.color = EquippedBgColor;
-            if (slot.InnerFill != null) slot.InnerFill.color = EquippedInnerColor;
-            slot.Border.color = GetActiveBorderColor(slot.Kind);
-            slot.Label.color = GetActiveTextColor(slot.Kind);
+            Sprite chipSprite = _catalog != null ? _catalog.chipPlaque9Slice : null;
+            if (chipSprite != null)
+            {
+                slot.Background.sprite = chipSprite;
+                slot.Background.type = Image.Type.Sliced;
+                slot.Background.pixelsPerUnitMultiplier = 2.0f;
+                slot.Background.color = Color.white;
+                if (slot.Border != null) slot.Border.enabled = false;
+                if (slot.InnerFill != null) slot.InnerFill.enabled = false;
+            }
+            else
+            {
+                slot.Background.sprite = null;
+                slot.Background.type = Image.Type.Simple;
+                slot.Background.color = CuuChauPalette.AntiqueBronzeMuted;
+                if (slot.Border != null) slot.Border.enabled = false;
+                if (slot.InnerFill != null)
+                {
+                    slot.InnerFill.enabled = true;
+                    slot.InnerFill.color = CuuChauPalette.ObsidianPlate;
+                }
+            }
+
+            slot.Label.color = CuuChauPalette.BronzeGoldText;
 
             Sprite suitSprite = _catalog != null ? _catalog.GetSuitSprite(card.Suit) : null;
             if (suitSprite != null)
             {
                 slot.SuitIcon.sprite = suitSprite;
-                slot.SuitIcon.color = GetSuitTint(card.Suit);
+                slot.SuitIcon.color = CuuChauPalette.GetSuitOnDarkColor(card.Suit);
                 slot.SuitIcon.enabled = true;
-                slot.Label.rectTransform.offsetMin = new Vector2(21f, 0f);
+                slot.Label.rectTransform.offsetMin = new Vector2(20f, 0f);
             }
             else
             {
@@ -170,12 +196,12 @@ namespace CuuChau.Arena
             else if (slot.Kind == SlotKind.PlusOneHorse)
             {
                 slot.Label.text = $"{rankPrefix}+1 · {compactName}";
-                slot.TooltipSummary = BuildTooltipText(card, $"Khinh công +1 · {rankPrefix}{fullDisplayName}");
+                slot.TooltipSummary = BuildTooltipText(card, $"Ngựa Thủ +1 · {rankPrefix}{fullDisplayName}");
             }
             else
             {
                 slot.Label.text = $"{rankPrefix}-1 · {compactName}";
-                slot.TooltipSummary = BuildTooltipText(card, $"Thân pháp -1 · {rankPrefix}{fullDisplayName}");
+                slot.TooltipSummary = BuildTooltipText(card, $"Ngựa Công -1 · {rankPrefix}{fullDisplayName}");
             }
         }
 
@@ -195,7 +221,7 @@ namespace CuuChau.Arena
             cellGo.transform.SetParent(transform, false);
             var cellRt = cellGo.GetComponent<RectTransform>();
             var bg = cellGo.GetComponent<Image>();
-            bg.color = EmptyBgColor;
+            bg.color = CuuChauPalette.AntiqueBronzeMuted;
             bg.raycastTarget = true;
 
             var borderGo = new GameObject("Border", typeof(RectTransform), typeof(Image));
@@ -203,15 +229,16 @@ namespace CuuChau.Arena
             var borderRt = borderGo.GetComponent<RectTransform>();
             StretchFull(borderRt, 0f);
             var borderImg = borderGo.GetComponent<Image>();
-            borderImg.color = EmptyBorderColor;
+            borderImg.color = CuuChauPalette.AntiqueBronzeMuted;
             borderImg.raycastTarget = false;
+            borderImg.enabled = false;
 
             var innerGo = new GameObject("InnerFill", typeof(RectTransform), typeof(Image));
             innerGo.transform.SetParent(cellRt, false);
             var innerRt = innerGo.GetComponent<RectTransform>();
             StretchFull(innerRt, 1f);
             var innerImg = innerGo.GetComponent<Image>();
-            innerImg.color = EmptyInnerColor;
+            innerImg.color = CuuChauPalette.ObsidianPlate;
             innerImg.raycastTarget = false;
 
             var suitGo = new GameObject("SuitIcon", typeof(RectTransform), typeof(Image));
@@ -232,17 +259,18 @@ namespace CuuChau.Arena
             var labelRt = labelGo.GetComponent<RectTransform>();
             labelRt.anchorMin = Vector2.zero;
             labelRt.anchorMax = Vector2.one;
-            labelRt.offsetMin = new Vector2(8f, 0f);
+            labelRt.offsetMin = new Vector2(20f, 0f);
             labelRt.offsetMax = new Vector2(-4f, 0f);
 
             var labelTmp = labelGo.GetComponent<TextMeshProUGUI>();
-            if (_sansFont != null) labelTmp.font = _sansFont;
-            labelTmp.fontSize = 15f;
+            TMP_FontAsset font = _sansFont != null ? _sansFont : _monoFont;
+            if (font != null) labelTmp.font = font;
+            labelTmp.fontSize = 14f;
             labelTmp.enableAutoSizing = true;
-            labelTmp.fontSizeMin = 12.5f;
-            labelTmp.fontSizeMax = 15f;
+            labelTmp.fontSizeMin = 11.5f;
+            labelTmp.fontSizeMax = 14.2f;
             labelTmp.fontStyle = FontStyles.Bold;
-            labelTmp.color = EmptyTextColor;
+            labelTmp.color = CuuChauPalette.BronzeGoldText;
             labelTmp.alignment = TextAlignmentOptions.MidlineLeft;
             labelTmp.textWrappingMode = TextWrappingModes.NoWrap;
             labelTmp.overflowMode = TextOverflowModes.Truncate;
@@ -259,36 +287,16 @@ namespace CuuChau.Arena
                 Label = labelTmp,
             };
 
-            AttachHoverTrigger(cellGo, slotView);
-            return slotView;
-        }
-
-        private void AttachHoverTrigger(GameObject target, SlotView slot)
-        {
-            var trigger = target.AddComponent<EventTrigger>();
-            var enterEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-            enterEntry.callback.AddListener(_ =>
+            var relay = cellGo.AddComponent<SlotHoverRelay>();
+            relay.OnEntered = () =>
             {
-                if (slot.BoundCard == null || string.IsNullOrEmpty(slot.BoundCard.CardKey)) return;
-                OnSlotHovered?.Invoke(slot.BoundCard, slot.TooltipSummary, slot.Root);
-            });
-            trigger.triggers.Add(enterEntry);
-
-            var exitEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            exitEntry.callback.AddListener(_ => OnSlotHoverExited?.Invoke());
-            trigger.triggers.Add(exitEntry);
-        }
-
-        private static string GetEmptyLabel(SlotKind kind)
-        {
-            return kind switch
-            {
-                SlotKind.Weapon => "VK",
-                SlotKind.Armor => "Giáp",
-                SlotKind.PlusOneHorse => "+1",
-                SlotKind.MinusOneHorse => "-1",
-                _ => "—",
+                if (slotView.BoundCard == null || string.IsNullOrEmpty(slotView.BoundCard.CardKey)) return;
+                OnSlotHovered?.Invoke(slotView.BoundCard, slotView.TooltipSummary, slotView.Root);
             };
+            relay.OnExited = () => OnSlotHoverExited?.Invoke();
+
+            cellGo.SetActive(false);
+            return slotView;
         }
 
         public static string FormatCardRank(string rank)
@@ -310,56 +318,25 @@ namespace CuuChau.Arena
             {
                 "gia_cat_lien_no" => "Liên Nỏ",
                 "tu_hung_song_co_kiem" => "Song Kiếm",
-                "thanh_cong_kiem" => "Thanh Phong",
-                "han_bang_kiem" => "Băng Phách",
-                "tu_khi_hoan" => "Tụ Khí",
-                "thanh_long_yen_nguyet_dao" => "Huyền Long",
-                "truong_bat_xa_mau" => "Xà Mâu",
-                "quan_thach_phu" => "Phá Sơn",
+                "thanh_cong_kiem" => "Xuyên Giáp",
+                "han_bang_kiem" => "Hủy Bài",
+                "tu_khi_hoan" => "Rút Bù",
+                "thanh_long_yen_nguyet_dao" => "Đánh Tiếp",
+                "truong_bat_xa_mau" => "Gộp Bài",
+                "quan_thach_phu" => "Ép Trúng",
                 "phuong_thien_hoa_kich" => "Họa Kích",
-                "ky_lan_cung" => "Linh Cung",
-                "bat_quai_tran" => "Bát Quái",
-                "nhan_vuong_thuan" => "Thiết Thuẫn",
-                "hoan_anh_giap" => "Huyễn Ảnh",
-                "tuyet_anh" => "Đạp Tuyết",
-                "dich_lo" => "Lăng Ba",
-                "trao_hoang_phi_dien" => "Ngự Phong",
-                "xich_tho" => "Truy Ảnh",
-                "dai_uyen" => "Xích Diễm",
-                "tu_tinh" => "Huyền Lôi",
+                "ky_lan_cung" => "Bắn Ngựa",
+                "bat_quai_tran" => "Áo Né",
+                "nhan_vuong_thuan" => "Khiên Đen",
+                "hoan_anh_giap" => "Giáp Giảm",
+                "tuyet_anh" => "Tuyết Trắng",
+                "dich_lo" => "Lướt Nước",
+                "trao_hoang_phi_dien" => "Cưỡi Gió",
+                "xich_tho" => "Đuổi Bóng",
+                "dai_uyen" => "Lửa Đỏ",
+                "tu_tinh" => "Sấm Đen",
                 _ => !string.IsNullOrWhiteSpace(fallbackNameVi) ? fallbackNameVi : (cardKey ?? "Trang bị"),
             };
-        }
-
-        private static Color GetActiveBorderColor(SlotKind kind)
-        {
-            return kind switch
-            {
-                SlotKind.Weapon => WeaponBorderColor,
-                SlotKind.Armor => ArmorBorderColor,
-                SlotKind.PlusOneHorse => PlusHorseBorderColor,
-                SlotKind.MinusOneHorse => MinusHorseBorderColor,
-                _ => EmptyBorderColor,
-            };
-        }
-
-        private static Color GetActiveTextColor(SlotKind kind)
-        {
-            return kind switch
-            {
-                SlotKind.Weapon => WeaponTextColor,
-                SlotKind.Armor => ArmorTextColor,
-                SlotKind.PlusOneHorse => PlusHorseTextColor,
-                SlotKind.MinusOneHorse => MinusHorseTextColor,
-                _ => EmptyTextColor,
-            };
-        }
-
-        private static Color GetSuitTint(string suit)
-        {
-            return suit == "HEART" || suit == "DIAMOND"
-                ? new Color(0.92f, 0.34f, 0.28f, 1f)
-                : new Color(0.92f, 0.88f, 0.78f, 1f);
         }
 
         public static int GetWeaponRange(string cardKey)
@@ -385,25 +362,25 @@ namespace CuuChau.Arena
             if (!string.IsNullOrWhiteSpace(fallbackNameVi)) return fallbackNameVi;
             return cardKey switch
             {
-                "gia_cat_lien_no" => "Liên Hoàn Nỏ",
-                "tu_hung_song_co_kiem" => "Hàn Tâm Song Kiếm",
-                "thanh_cong_kiem" => "Thanh Phong Kiếm",
-                "han_bang_kiem" => "Băng Phách Kiếm",
-                "tu_khi_hoan" => "Tụ Khí Hoàn",
-                "thanh_long_yen_nguyet_dao" => "Huyền Long Đao",
-                "truong_bat_xa_mau" => "Xà Ảnh Mâu",
-                "quan_thach_phu" => "Phá Sơn Phủ",
-                "phuong_thien_hoa_kich" => "Cửu Thiên Họa Kích",
-                "ky_lan_cung" => "Linh Điểu Cung",
-                "bat_quai_tran" => "Bát Quái Y",
-                "nhan_vuong_thuan" => "Huyền Thiết Thuẫn",
-                "hoan_anh_giap" => "Huyễn Ảnh Giáp",
-                "tuyet_anh" => "Đạp Tuyết Vô Ngân",
-                "dich_lo" => "Lăng Ba Vi Bộ",
-                "trao_hoang_phi_dien" => "Ngự Phong Hài",
-                "xich_tho" => "Truy Ảnh Hài",
-                "dai_uyen" => "Xích Diễm Câu",
-                "tu_tinh" => "Huyền Lôi Tuấn",
+                "gia_cat_lien_no" => "Nỏ Liên Thanh",
+                "tu_hung_song_co_kiem" => "Song Kiếm Băng",
+                "thanh_cong_kiem" => "Kiếm Xuyên Giáp",
+                "han_bang_kiem" => "Kiếm Hủy Bài",
+                "tu_khi_hoan" => "Vòng Rút Bù",
+                "thanh_long_yen_nguyet_dao" => "Đao Đánh Tiếp",
+                "truong_bat_xa_mau" => "Thương Gộp Bài",
+                "quan_thach_phu" => "Rìu Ép Trúng",
+                "phuong_thien_hoa_kich" => "Kích Đánh 3 Người",
+                "ky_lan_cung" => "Cung Bắn Ngựa",
+                "bat_quai_tran" => "Áo Né Tự Động",
+                "nhan_vuong_thuan" => "Khiên Chắn Đen",
+                "hoan_anh_giap" => "Giáp Giảm Sát Thương",
+                "tuyet_anh" => "Ngựa Tuyết Trắng",
+                "dich_lo" => "Ngựa Lướt Nước",
+                "trao_hoang_phi_dien" => "Ngựa Cưỡi Gió",
+                "xich_tho" => "Ngựa Đuổi Bóng",
+                "dai_uyen" => "Ngựa Lửa Đỏ",
+                "tu_tinh" => "Ngựa Sấm Đen",
                 _ => cardKey ?? "Trang bị",
             };
         }

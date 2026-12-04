@@ -27,6 +27,7 @@ namespace CuuChau.Cards
         [SerializeField] private float clampMargin = 16f;
 
         private RectTransform _rectTransform;
+        private CanvasGroup _canvasGroup;
         private Image _backgroundImage;
         private TextMeshProUGUI _titleText;
         private TextMeshProUGUI _subtitleText;
@@ -36,6 +37,20 @@ namespace CuuChau.Cards
         private TMP_FontAsset _serifFont;
         private TMP_FontAsset _sansFont;
         private bool _initialized;
+
+        private bool _reducedMotion;
+        private bool _isShowing;
+        private float _lastHiddenUnscaledTime = -10f;
+        private float _animElapsed;
+        private Vector2 _animStartPos;
+        private Vector2 _animTargetPos;
+        private bool _animatingOpen;
+
+        public bool ReducedMotion
+        {
+            get => _reducedMotion;
+            set => SetReducedMotion(value);
+        }
 
         public RectTransform RectTransform
         {
@@ -52,6 +67,55 @@ namespace CuuChau.Cards
         private void Awake()
         {
             _rectTransform = GetComponent<RectTransform>();
+        }
+
+        private void Update()
+        {
+            if (!_animatingOpen)
+            {
+                return;
+            }
+
+            _animElapsed += Time.unscaledDeltaTime;
+            float duration = Mathf.Max(0.0001f, CuuChauMotionTokens.TooltipOpenDurationSec);
+            float u = Mathf.Clamp01(_animElapsed / duration);
+            float eased = CuuChauMotionTokens.EaseOutStrong(u);
+
+            RectTransform rt = RectTransform;
+            rt.anchoredPosition = Vector2.LerpUnclamped(_animStartPos, _animTargetPos, eased);
+            float s = Mathf.LerpUnclamped(CuuChauMotionTokens.EntryMinScale, 1f, eased);
+            rt.localScale = new Vector3(s, s, 1f);
+            if (_canvasGroup != null)
+            {
+                _canvasGroup.alpha = eased;
+            }
+
+            if (u >= 1f)
+            {
+                _animatingOpen = false;
+                rt.anchoredPosition = _animTargetPos;
+                rt.localScale = Vector3.one;
+                if (_canvasGroup != null)
+                {
+                    _canvasGroup.alpha = 1f;
+                }
+            }
+        }
+
+        public void SetReducedMotion(bool reduced)
+        {
+            _reducedMotion = reduced;
+            if (_reducedMotion && _animatingOpen)
+            {
+                _animatingOpen = false;
+                RectTransform rt = RectTransform;
+                rt.anchoredPosition = _animTargetPos;
+                rt.localScale = Vector3.one;
+                if (_canvasGroup != null)
+                {
+                    _canvasGroup.alpha = 1f;
+                }
+            }
         }
 
         public void InitializeTooltip(VisualCatalogSO catalog, TMP_FontAsset serifFont, TMP_FontAsset sansFont)
@@ -135,8 +199,35 @@ namespace CuuChau.Cards
             PositionTopAligned(_bodyText.rectTransform, innerWidth, cursorTopY, remainingBodyH);
 
             Vector2 clampedPos = ClampPositionToContainer(preferredLocalPos, rt.sizeDelta, clampContainer);
-            rt.anchoredPosition = clampedPos;
+            bool isWarmHandoff = _isShowing || (Time.unscaledTime - _lastHiddenUnscaledTime <= CuuChauMotionTokens.TooltipWarmWindowSec);
 
+            if (!Application.isPlaying || _reducedMotion || isWarmHandoff)
+            {
+                _animatingOpen = false;
+                _animTargetPos = clampedPos;
+                rt.anchoredPosition = clampedPos;
+                rt.localScale = Vector3.one;
+                if (_canvasGroup != null)
+                {
+                    _canvasGroup.alpha = 1f;
+                }
+            }
+            else
+            {
+                Vector2 nudge = clampedPos.y >= 0f ? new Vector2(0f, -8f) : new Vector2(0f, 8f);
+                _animStartPos = clampedPos + nudge;
+                _animTargetPos = clampedPos;
+                _animElapsed = 0f;
+                _animatingOpen = true;
+                rt.anchoredPosition = _animStartPos;
+                rt.localScale = Vector3.one * CuuChauMotionTokens.EntryMinScale;
+                if (_canvasGroup != null)
+                {
+                    _canvasGroup.alpha = 0f;
+                }
+            }
+
+            _isShowing = true;
             if (!gameObject.activeSelf)
             {
                 gameObject.SetActive(true);
@@ -146,6 +237,13 @@ namespace CuuChau.Cards
 
         public void Hide()
         {
+            if (_isShowing)
+            {
+                _lastHiddenUnscaledTime = Time.unscaledTime;
+            }
+
+            _isShowing = false;
+            _animatingOpen = false;
             if (gameObject.activeSelf)
             {
                 gameObject.SetActive(false);
@@ -158,6 +256,14 @@ namespace CuuChau.Cards
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
+
+            _canvasGroup = GetComponent<CanvasGroup>();
+            if (_canvasGroup == null)
+            {
+                _canvasGroup = gameObject.AddComponent<CanvasGroup>();
+            }
+            _canvasGroup.blocksRaycasts = false;
+            _canvasGroup.interactable = false;
 
             _backgroundImage = GetComponent<Image>();
             if (_backgroundImage == null)

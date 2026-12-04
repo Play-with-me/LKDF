@@ -274,4 +274,117 @@ describe('POST /api/rooms/:roomCode/fill-bots (Unified Unity Sidecar Offline/LAN
     const leftData = (await leaveHost.json()) as { ok: true; deleted: boolean };
     expect(leftData.deleted).toBe(true);
   });
+
+  it('allows leaving a solo bot match mid-game and immediately creating a new room', async () => {
+    const { baseUrl } = await bootLocalSidecarServer();
+    const solo = await guestLogin(baseUrl, 'unity-solo-leave-device-01', 'Người Rời Solo');
+    const authHeaders = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${solo.sessionToken}`,
+    };
+
+    const createRes = await fetch(`${baseUrl}/api/rooms`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ timerPreset: 'STANDARD' }),
+    });
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as { ok: true } & RoomViewerPayload;
+    const roomCode = created.roomState.roomCode;
+
+    const fillRes = await fetch(`${baseUrl}/api/rooms/${roomCode}/fill-bots`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ targetPlayerCount: 4 }),
+    });
+    expect(fillRes.status).toBe(200);
+
+    const startRes = await fetch(`${baseUrl}/api/rooms/${roomCode}/start`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({}),
+    });
+    expect(startRes.status).toBe(200);
+
+    const leaveInGameRes = await fetch(`${baseUrl}/api/rooms/${roomCode}/leave`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({}),
+    });
+    expect(leaveInGameRes.status).toBe(200);
+    const leftData = (await leaveInGameRes.json()) as { ok: true; deleted: boolean; room: RoomViewerPayload | null };
+    expect(leftData.deleted).toBe(true);
+    expect(leftData.room).toBeNull();
+
+    const recreateRes = await fetch(`${baseUrl}/api/rooms`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ timerPreset: 'STANDARD' }),
+    });
+    expect(recreateRes.status).toBe(201);
+  });
+
+  it('allows a human to leave a 4-player match mid-game with bot takeover and host handoff', async () => {
+    const { baseUrl } = await bootLocalSidecarServer();
+    const p1 = await guestLogin(baseUrl, 'unity-multi-leave-01', 'Chủ Phòng Một');
+    const p2 = await guestLogin(baseUrl, 'unity-multi-leave-02', 'Bạn Hai');
+    const p3 = await guestLogin(baseUrl, 'unity-multi-leave-03', 'Bạn Ba');
+    const p4 = await guestLogin(baseUrl, 'unity-multi-leave-04', 'Bạn Bốn');
+
+    const p1Headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${p1.sessionToken}` };
+    const createRes = await fetch(`${baseUrl}/api/rooms`, {
+      method: 'POST',
+      headers: p1Headers,
+      body: JSON.stringify({}),
+    });
+    expect(createRes.status).toBe(201);
+    const roomCode = ((await createRes.json()) as RoomViewerPayload).roomState.roomCode;
+
+    for (const guest of [p2, p3, p4]) {
+      const gHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${guest.sessionToken}` };
+      const jRes = await fetch(`${baseUrl}/api/rooms/join`, {
+        method: 'POST',
+        headers: gHeaders,
+        body: JSON.stringify({ roomCode }),
+      });
+      expect(jRes.status).toBe(200);
+      const rRes = await fetch(`${baseUrl}/api/rooms/${roomCode}/ready`, {
+        method: 'PATCH',
+        headers: gHeaders,
+        body: JSON.stringify({ isReady: true }),
+      });
+      expect(rRes.status).toBe(200);
+    }
+
+    const startRes = await fetch(`${baseUrl}/api/rooms/${roomCode}/start`, {
+      method: 'POST',
+      headers: p1Headers,
+      body: JSON.stringify({}),
+    });
+    expect(startRes.status).toBe(200);
+
+    // Host leaves mid-game -> seat 0 converted to permanent bot, Host handed off to Bạn Hai
+    const leaveRes = await fetch(`${baseUrl}/api/rooms/${roomCode}/leave`, {
+      method: 'POST',
+      headers: p1Headers,
+      body: JSON.stringify({}),
+    });
+    expect(leaveRes.status).toBe(200);
+    const leftData = (await leaveRes.json()) as { ok: true; deleted: boolean; room: RoomViewerPayload };
+    expect(leftData.deleted).toBe(false);
+    expect(leftData.room.roomState.status).toBe('IN_GAME');
+    expect(leftData.room.roomState.ownerUserId).toBe(p2.profile.userId);
+    expect(leftData.room.roomState.actingHostUserId).toBe(p2.profile.userId);
+    expect(leftData.room.roomState.seats[0]?.isBotTakeover).toBe(true);
+    expect(leftData.room.roomState.seats[0]?.userId.startsWith('bot_left_')).toBe(true);
+    expect(leftData.room.playerView?.players[0]?.isBotTakeover).toBe(true);
+
+    // Leaver can immediately create a fresh room without ACCOUNT_IN_ANOTHER_ROOM
+    const newRoomRes = await fetch(`${baseUrl}/api/rooms`, {
+      method: 'POST',
+      headers: p1Headers,
+      body: JSON.stringify({}),
+    });
+    expect(newRoomRes.status).toBe(201);
+  });
 });

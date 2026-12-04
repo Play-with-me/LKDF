@@ -165,8 +165,56 @@ namespace CuuChau.Tests.PlayMode
                 Assert.IsNotNull(catalog.FindCardArt(cardKey), $"Không tìm thấy tranh lá bài '{cardKey}'.");
             }
 
-            // Cho UI ổn định 3 frames rồi chụp ảnh PlayMode sống 1920x1080 thật
-            for (int f = 0; f < 3; f++) yield return null;
+            // 4c. Kiểm chứng hệ chuyển động thủ tục U8 (CuuChauMotionTokens + Stagger Deal + Phản xạ ghế Hiệp khách)
+            Assert.AreEqual(0f, CuuChau.Data.CuuChauMotionTokens.EaseOutStrong(0f), 1e-4f, "EaseOutStrong(0) phải bằng 0.");
+            Assert.AreEqual(1f, CuuChau.Data.CuuChauMotionTokens.EaseOutStrong(1f), 1e-4f, "EaseOutStrong(1) phải bằng 1.");
+            Assert.AreEqual(0f, CuuChau.Data.CuuChauMotionTokens.EaseDrawer(0f), 1e-4f, "EaseDrawer(0) phải bằng 0.");
+            Assert.AreEqual(1f, CuuChau.Data.CuuChauMotionTokens.EaseDrawer(1f), 1e-4f, "EaseDrawer(1) phải bằng 1.");
+            Assert.AreEqual(1f, CuuChau.Data.CuuChauMotionTokens.EvaluateDampedOscillation(0f), 1e-4f, "Dao động tắt dần tại t=0 phải bằng 1.");
+            Assert.AreEqual(0f, CuuChau.Data.CuuChauMotionTokens.EvaluateDampedOscillation(2.5f), 1e-3f, "Dao động tắt dần phải về 0 sạch.");
+            Vector3 volScale = CuuChau.Data.CuuChauMotionTokens.VolumePreservingScale(1.1f, 1.05f, 0.08f);
+            Assert.AreEqual(1.1f * 1.1f, volScale.x * volScale.y, 1e-3f, "VolumePreservingScale phải bảo toàn diện tích biểu kiến.");
+            float softHalf = CuuChau.Data.CuuChauMotionTokens.SoftResistanceOffset(20f, 18f, 32f);
+            float softFar = CuuChau.Data.CuuChauMotionTokens.SoftResistanceOffset(200f, 18f, 32f);
+            Assert.Greater(softFar, softHalf, "SoftResistanceOffset phải tăng đơn điệu.");
+            Assert.LessOrEqual(softFar, 18.01f, "SoftResistanceOffset phải bị kẹp dưới trần an toàn.");
+
+            // Chờ nhịp chia bài xòe quạt khai trận (4 lá * 45ms + 220ms) ổn định hoàn toàn rồi kiểm tra phản xạ ghế
+            yield return new WaitForSecondsRealtime(0.46f);
+            Assert.AreEqual(1f, Time.timeScale, 1e-4f, "Time.timeScale phải luôn bằng 1 sau khai trận.");
+
+            var tableCtrl = Object.FindAnyObjectByType<CuuChau.Arena.ArenaTableController>();
+            Assert.IsNotNull(tableCtrl, "Thiếu ArenaTableController trong PlayMode.");
+            CuuChau.Arena.SeatPlaqueView viewerPlaque = tableCtrl.GetSeatView(combatView.ViewerSeatIndex);
+            Assert.IsNotNull(viewerPlaque, "Không tìm thấy SeatPlaqueView của người chơi.");
+            var viewerRect = viewerPlaque.GetComponent<RectTransform>();
+            Vector2 stationarySeatPos = viewerRect.anchoredPosition;
+
+            var vfxOverlay = Object.FindAnyObjectByType<CuuChau.VFX.VfxBurstOverlay>();
+            Assert.IsNotNull(vfxOverlay, "Thiếu VfxBurstOverlay trong PlayMode.");
+            vfxOverlay.SpawnCardFlight(
+                new Vector2(-420f, -260f),
+                new Vector2(380f, 40f),
+                catalog.FindCardArt("sat"),
+                "Đánh Chém",
+                "7",
+                catalog.GetSuitSprite("SPADE"),
+                isRedSuit: false,
+                durationSec: 0.52f);
+
+            viewerPlaque.PlayHitReaction(new Vector2(0.6f, 0.8f), 1);
+            viewerPlaque.PlaySkillCastPose("Long Đảm Kiếm");
+            yield return new WaitForSecondsRealtime(0.24f);
+            Assert.AreEqual(stationarySeatPos.x, viewerRect.anchoredPosition.x, 0.01f, "Khung ngoài ghế bấm tuyệt đối không được dịch chuyển khi trúng đòn.");
+            Assert.AreEqual(stationarySeatPos.y, viewerRect.anchoredPosition.y, 0.01f, "Khung ngoài ghế bấm tuyệt đối không được dịch chuyển khi nổ Tuyệt Kỹ.");
+            yield return CaptureCamera1080pCoroutine("Screenshots/u8_anim_action_frame_1080p.png");
+
+            viewerPlaque.PlayDodgeSidestep(1f);
+            viewerPlaque.PlayHealBreath();
+            yield return new WaitForSecondsRealtime(0.95f);
+            Assert.AreEqual(1f, Time.timeScale, 1e-4f, "Time.timeScale phải bằng 1 sau chuỗi phản xạ ghế.");
+
+            // Chụp ảnh PlayMode sống 1920x1080 thật sau khi toàn bộ chuyển động đã về vị trí nghỉ chuẩn xác
             yield return CaptureCamera1080pCoroutine("Screenshots/u4_live_sidecar_match_1080p.png");
             yield return CaptureCamera1080pCoroutine("Screenshots/u5_live_sidecar_match_1080p.png");
 

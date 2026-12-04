@@ -312,7 +312,7 @@ export function applyDamage(
   ) {
     effectiveAmount = 1;
     armorLogs.push(
-      `Huyễn Ảnh Giáp của ${target.displayName} giảm sát thương xuống 1!`,
+      `Giáp Giảm Sát Thương của ${target.displayName} giảm sát thương xuống 1!`,
     );
   }
 
@@ -668,7 +668,7 @@ export function completeStrikeDodged(
       ...dealt.state,
       actionLog: [
         ...dealt.state.actionLog,
-        `${source.displayName} kích hoạt Tụ Khí Hoàn rút ${dealt.dealt.length} lá khi đòn bị né.`,
+        `${source.displayName} kích hoạt Vòng Rút Bù rút ${dealt.dealt.length} lá khi đòn bị tránh.`,
       ],
     };
   }
@@ -746,7 +746,7 @@ export function resolveStrikeHit(
       ...dealt.state,
       actionLog: [
         ...dealt.state.actionLog,
-        `${source.displayName} kích hoạt Phá Giáp Trảm rút thêm ${dealt.dealt.length} lá khi trúng đòn.`,
+        `${source.displayName} kích hoạt Chém Xuyên Giáp rút thêm ${dealt.dealt.length} lá khi trúng đòn.`,
       ],
     };
   }
@@ -1334,7 +1334,7 @@ function executeScrollEffect(
           ...dealt.state,
           actionLog: [
             ...dealt.state.actionLog,
-            `${caster.displayName} dùng Chân Khí Hộ Thể hồi 1 Sinh Lực và rút ${dealt.dealt.length} lá.`,
+            `${caster.displayName} dùng Dưỡng Sức Hồi Máu hồi 1 máu và rút ${dealt.dealt.length} lá.`,
           ],
         };
       }
@@ -1343,7 +1343,7 @@ function executeScrollEffect(
         ...dealt.state,
         actionLog: [
           ...dealt.state.actionLog,
-          `${caster.displayName} dùng Chân Khí Hộ Thể rút ${dealt.dealt.length} lá.`,
+          `${caster.displayName} dùng Dưỡng Sức Hồi Máu rút ${dealt.dealt.length} lá.`,
         ],
       };
     }
@@ -1357,7 +1357,7 @@ function executeScrollEffect(
           effect.casterSeat,
           effect.targetSeat,
           1,
-          'Kinh Lôi Chấn',
+          'Đòn Sét Đánh',
           [effect.scrollCard],
         );
       }

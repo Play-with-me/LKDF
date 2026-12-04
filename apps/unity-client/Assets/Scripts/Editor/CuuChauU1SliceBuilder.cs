@@ -25,14 +25,26 @@ namespace CuuChau.Editor
     {
         private static readonly string[] NineSlice64Targets =
         {
-            "Assets/Art/UI/card_frame_9slice.png",
             "Assets/Art/UI/seat_frame_9slice.png",
             "Assets/Art/UI/silk_scroll_tooltip_9slice.png",
         };
 
-        private static readonly string[] NineSlice32Targets =
+        private static readonly string[] NineSlice48Targets =
         {
+            "Assets/Art/UI/seat_highlight_hollow_9slice.png",
+        };
+
+        private static readonly string[] NineSlice24Targets =
+        {
+            "Assets/Art/UI/card_frame_9slice.png",
             "Assets/Art/UI/action_button_primary_9slice.png",
+            "Assets/Art/UI/button_secondary_ebony_9slice.png",
+            "Assets/Art/UI/button_danger_9slice.png",
+        };
+
+        private static readonly string[] NineSlice14Targets =
+        {
+            "Assets/Art/UI/chip_plaque_9slice.png",
         };
 
         public static void BuildAll()
@@ -153,7 +165,9 @@ namespace CuuChau.Editor
             }
 
             foreach (string path in NineSlice64Targets) ApplyNineSliceBorder(path, 64f);
-            foreach (string path in NineSlice32Targets) ApplyNineSliceBorder(path, 32f);
+            foreach (string path in NineSlice48Targets) ApplyNineSliceBorder(path, 48f);
+            foreach (string path in NineSlice24Targets) ApplyNineSliceBorder(path, 24f);
+            foreach (string path in NineSlice14Targets) ApplyNineSliceBorder(path, 14f);
         }
 
         private static void ApplyNineSliceBorder(string assetPath, float borderPx)
@@ -162,7 +176,13 @@ namespace CuuChau.Editor
             if (importer == null) return;
 
             var border = new Vector4(borderPx, borderPx, borderPx, borderPx);
+            var texSettings = new TextureImporterSettings();
+            importer.ReadTextureSettings(texSettings);
+            texSettings.spriteMeshType = SpriteMeshType.FullRect;
+            texSettings.spriteBorder = border;
+            importer.SetTextureSettings(texSettings);
             importer.spriteBorder = border;
+            importer.GetSourceTextureWidthAndHeight(out int texW, out int texH);
 
             var factory = new SpriteDataProviderFactories();
             factory.Init();
@@ -173,6 +193,10 @@ namespace CuuChau.Editor
                 SpriteRect[] rects = dataProvider.GetSpriteRects();
                 if (rects != null && rects.Length > 0)
                 {
+                    if (texW > 0 && texH > 0)
+                    {
+                        rects[0].rect = new Rect(0f, 0f, texW, texH);
+                    }
                     rects[0].alignment = SpriteAlignment.Center;
                     rects[0].pivot = new Vector2(0.5f, 0.5f);
                     rects[0].border = border;
@@ -320,6 +344,7 @@ namespace CuuChau.Editor
             catalog.hpSocketEmpty = LoadSprite("Assets/Art/UI/hp_socket_empty.png");
             catalog.sealBattleLog = LoadSprite("Assets/Art/UI/seal_battle_log.png");
             catalog.sealSettingsGear = LoadSprite("Assets/Art/UI/seal_settings_gear.png");
+            catalog.sealRefereeBalance = LoadSprite("Assets/Art/UI/seal_referee_balance.png");
 
             catalog.suitSpade = LoadSprite("Assets/Art/UI/suit_spade.png");
             catalog.suitClub = LoadSprite("Assets/Art/UI/suit_club.png");
@@ -329,16 +354,23 @@ namespace CuuChau.Editor
             catalog.factionHuyenThiet = LoadSprite("Assets/Art/UI/faction_huyen_thiet.png");
             catalog.factionGiangNam = LoadSprite("Assets/Art/UI/faction_giang_nam.png");
             catalog.factionAnSat = LoadSprite("Assets/Art/UI/faction_an_sat.png");
+            catalog.factionThanhVan = LoadSprite("Assets/Art/UI/faction_thanh_van.png");
+            catalog.factionXichDiem = LoadSprite("Assets/Art/UI/faction_xich_diem.png");
+            catalog.factionUMinh = LoadSprite("Assets/Art/UI/faction_u_minh.png");
             catalog.targetReticleRing = LoadSprite("Assets/Art/UI/target_reticle_ring.png");
             catalog.arrowHeadSilk = LoadSprite("Assets/Art/UI/arrow_head_silk.png");
             catalog.actionButtonPrimary9Slice = LoadSprite("Assets/Art/UI/action_button_primary_9slice.png");
+            catalog.seatHighlightHollow9Slice = LoadSprite("Assets/Art/UI/seat_highlight_hollow_9slice.png");
+            catalog.buttonSecondaryEbony9Slice = LoadSprite("Assets/Art/UI/button_secondary_ebony_9slice.png");
+            catalog.buttonDanger9Slice = LoadSprite("Assets/Art/UI/button_danger_9slice.png");
+            catalog.chipPlaque9Slice = LoadSprite("Assets/Art/UI/chip_plaque_9slice.png");
 
             catalog.heroPortraits = new List<HeroPortraitEntry>
             {
                 new()
                 {
                     heroId = "zhao_yun",
-                    displayNameVi = "Triệu Thiên Hành",
+                    displayNameVi = "Quan Vân",
                     backgroundLayer = LoadSprite("Assets/Art/Heroes/hero_trieu_thien_hanh_bg.png"),
                     foregroundLayer = LoadSprite("Assets/Art/Heroes/hero_trieu_thien_hanh_fg.png"),
                     fullComposite = LoadSprite("Assets/Art/Heroes/hero_trieu_thien_hanh_full.png"),
@@ -347,7 +379,7 @@ namespace CuuChau.Editor
 
             catalog.cardArts = new List<CardArtEntry>
             {
-                new() { cardKey = "sat", displayNameVi = "Trảm (Sát)", artSprite = LoadSprite("Assets/Art/Cards/card_sat.png") },
+                new() { cardKey = "sat", displayNameVi = "Đánh Chém", artSprite = LoadSprite("Assets/Art/Cards/card_sat.png") },
                 new() { cardKey = "dao", displayNameVi = "Linh Đan (Đào)", artSprite = LoadSprite("Assets/Art/Cards/card_dao.png") },
             };
 
@@ -423,7 +455,7 @@ namespace CuuChau.Editor
                 CreateImage("Hero_FG_Layer", seat5.transform, hero.Value.foregroundLayer, new Vector2(76f, -6f), new Vector2(160f, 138f), Image.Type.Simple);
             }
             CreateImage("FactionSeal_ThienKiem", seat5.transform, catalog.factionThienKiem, new Vector2(-128f, 42f), new Vector2(40f, 40f), Image.Type.Simple);
-            CreateTmpLabel("HeroName", seat5.transform, "Triệu Thiên Hành", serifFont, 20, new Color(0.96f, 0.92f, 0.84f, 1f), new Vector2(-10f, 44f), new Vector2(190f, 32f), TextAlignmentOptions.Left);
+            CreateTmpLabel("HeroName", seat5.transform, "Quan Vân", serifFont, 20, new Color(0.96f, 0.92f, 0.84f, 1f), new Vector2(-10f, 44f), new Vector2(190f, 32f), TextAlignmentOptions.Left);
             CreateImage("TargetReticleRing", seat5.transform, catalog.targetReticleRing, new Vector2(84f, 0f), new Vector2(160f, 160f), Image.Type.Simple);
 
             // 4. Center Draw Pile + Played Card
@@ -435,14 +467,14 @@ namespace CuuChau.Editor
             CreateImage("CardArt_Sat", hoveredCard.transform, catalog.FindCardArt("sat"), new Vector2(0f, 48f), new Vector2(204f, 196f), Image.Type.Simple);
             CreateTmpLabel("RankText", hoveredCard.transform, "7", monoFont, 32, new Color(0.96f, 0.92f, 0.81f, 1f), new Vector2(-74f, 118f), new Vector2(48f, 40f), TextAlignmentOptions.Center);
             CreateImage("Suit_Spade", hoveredCard.transform, catalog.suitSpade, new Vector2(-74f, 76f), new Vector2(38f, 38f), Image.Type.Simple);
-            CreateTmpLabel("CardTitle", hoveredCard.transform, "TRẢM (SÁT)", serifFont, 22, new Color(0.97f, 0.93f, 0.82f, 1f), new Vector2(0f, -102f), new Vector2(210f, 38f), TextAlignmentOptions.Center);
+            CreateTmpLabel("CardTitle", hoveredCard.transform, "ĐÁNH CHÉM", serifFont, 22, new Color(0.97f, 0.93f, 0.82f, 1f), new Vector2(0f, -102f), new Vector2(210f, 38f), TextAlignmentOptions.Center);
 
             GameObject scroll = CreateNineSliceImage("SilkScroll_Tooltip", canvasGo.transform, catalog.silkScrollTooltip9Slice, new Vector2(490f, -196f), new Vector2(436f, 232f));
-            CreateTmpLabel("TooltipBody", scroll.transform, "TRẢM (SÁT) · CHIÊU CÔNG KÍCH\nTrong pha Xuất Chiêu, chọn 1 hiệp khách trong tầm vũ khí để tung đòn Trảm.", sansFont, 16, new Color(0.94f, 0.90f, 0.84f, 1f), Vector2.zero, new Vector2(364f, 148f), TextAlignmentOptions.TopLeft);
+            CreateTmpLabel("TooltipBody", scroll.transform, "ĐÁNH CHÉM · BÀI CƠ BẢN\nTrong Pha Ra Bài, chọn 1 người trong tầm đánh để tấn công — đối phương phải đánh Né Đòn hoặc mất 1 máu.", sansFont, 16, new Color(0.94f, 0.90f, 0.84f, 1f), Vector2.zero, new Vector2(364f, 148f), TextAlignmentOptions.TopLeft);
 
             // 6. Primary Cinnabar 9-Slice Action Plaque (Bottom-Right)
             GameObject cta = CreateNineSliceImage("Primary_Action_Plaque", canvasGo.transform, catalog.actionButtonPrimary9Slice, new Vector2(734f, -456f), new Vector2(344f, 84f));
-            CreateTmpLabel("CTA_Label", cta.transform, "Xuất Trảm · Triệu Thiên Hành", serifFont, 19, new Color(1f, 0.96f, 0.87f, 1f), Vector2.zero, new Vector2(300f, 40f), TextAlignmentOptions.Center);
+            CreateTmpLabel("CTA_Label", cta.transform, "Đánh Chém · Quan Vân", serifFont, 19, new Color(1f, 0.96f, 0.87f, 1f), Vector2.zero, new Vector2(300f, 40f), TextAlignmentOptions.Center);
 
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/U1_VerticalSlice_Arena.unity");
         }

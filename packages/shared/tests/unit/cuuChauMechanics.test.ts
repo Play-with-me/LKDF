@@ -1138,7 +1138,7 @@ describe('Phase 2B Slice 4 — U Minh Cốc Remaining 2 Remixes & Legacy Non-Reg
 
     // ActionDescriptor uses getPlayerMaxSatPerTurn (bonusSatLimitThisTurn)
     const hg = autoDeckState.players.find((p) => p.heroId === 'huang_gai')!;
-    const hgStrike = card('hgs_1', 'sat', 'Kiếm Trảm', 'BASIC', 'SPADE', 7);
+    const hgStrike = card('hgs_1', 'sat', 'Đánh Chém', 'BASIC', 'SPADE', 7);
     const hgPlayState: MasterGameState = {
       ...autoDeckState,
       roundNumber: 2,
@@ -1156,15 +1156,19 @@ describe('Phase 2B Slice 4 — U Minh Cốc Remaining 2 Remixes & Legacy Non-Reg
     expect(hgDesc.playableCardIds).toContain('hgs_1');
 
     // Bot AI: never nullifies friendly Cửu Châu beneficial scrolls & randomizes Fan Jian suit guess
-    const vgCard = card('vg_b1', 'vo_giai_kha_kich', 'Hóa Giải Chân Khí', 'NORMAL_SCROLL', 'SPADE', 11);
+    const vgCard = card('vg_b1', 'vo_giai_kha_kich', 'Chặn Mưu Kế', 'NORMAL_SCROLL', 'SPADE', 11);
     for (const scrollNameVi of [
       'Đào Viên Kết Nghĩa',
       'Hội Minh Tụ Nghĩa',
+      'Hồi Máu Cả Bàn',
       'Ngũ Cốc Phong Đăng',
       'Thiên Bảo Xuất Thế',
+      'Mở Kho Chia Bài',
       'Vô Trung Sinh Hữu',
       'Tụ Khí Quyết',
+      'Rút 2 Lá',
       'Chân Khí Hộ Thể',
+      'Dưỡng Sức Hồi Máu',
     ]) {
       const nullifyState: MasterGameState = {
         ...autoDeckState,

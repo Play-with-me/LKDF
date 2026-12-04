@@ -40,8 +40,12 @@ namespace CuuChau.Data
         [Header("Vật liệu Bàn & Khung 3D Blender")]
         public Sprite tableBoard25D;
         public Sprite lobbyHallBackdrop;
+        public Texture2D lobbyFlowMask;
+        public Texture2D lobbyExtraMask;
+        public Material lobbyLivingMaterial;
         public Sprite cardFrame9Slice;
         public Sprite seatFrame9Slice;
+        public Sprite seatHighlightHollow9Slice;
         public Sprite silkScrollTooltip9Slice;
         public Sprite cardBackCuuChau;
 
@@ -50,6 +54,7 @@ namespace CuuChau.Data
         public Sprite hpAmberMid;
         public Sprite hpCrimsonLow;
         public Sprite hpSocketEmpty;
+        public Sprite sealRefereeBalance;
         public Sprite sealBattleLog;
         public Sprite sealSettingsGear;
 
@@ -58,6 +63,9 @@ namespace CuuChau.Data
         public Sprite suitClub;
         public Sprite suitHeart;
         public Sprite suitDiamond;
+        public Sprite factionThanhVan;
+        public Sprite factionXichDiem;
+        public Sprite factionUMinh;
         public Sprite factionThienKiem;
         public Sprite factionHuyenThiet;
         public Sprite factionGiangNam;
@@ -65,6 +73,9 @@ namespace CuuChau.Data
         public Sprite targetReticleRing;
         public Sprite arrowHeadSilk;
         public Sprite actionButtonPrimary9Slice;
+        public Sprite buttonSecondaryEbony9Slice;
+        public Sprite buttonDanger9Slice;
+        public Sprite chipPlaque9Slice;
 
         [Header("Tranh Hiệp Khách & Lá Bài 2.5D")]
         public List<HeroPortraitEntry> heroPortraits = new();
@@ -90,12 +101,21 @@ namespace CuuChau.Data
 
         public Sprite GetFactionSprite(string faction)
         {
-            return faction switch
+            string normalized = string.IsNullOrWhiteSpace(faction)
+                ? string.Empty
+                : faction.Trim().ToUpperInvariant();
+
+            return normalized switch
             {
-                "WEI" or "THIEN_KIEM" => factionThienKiem,
-                "SHU" or "HUYEN_THIET" => factionHuyenThiet,
-                "WU" or "GIANG_NAM" => factionGiangNam,
-                _ => factionAnSat,
+                "SHU" or "THANH_VAN" or "THIEN_KIEM" =>
+                    factionThanhVan != null ? factionThanhVan : factionThienKiem,
+                "WEI" or "HUYEN_THIET" =>
+                    factionHuyenThiet,
+                "WU" or "XICH_DIEM" or "GIANG_NAM" =>
+                    factionXichDiem != null ? factionXichDiem : factionGiangNam,
+                "QUN" or "U_MINH" or "AN_SAT" =>
+                    factionUMinh != null ? factionUMinh : factionAnSat,
+                _ => factionUMinh != null ? factionUMinh : factionAnSat,
             };
         }
 

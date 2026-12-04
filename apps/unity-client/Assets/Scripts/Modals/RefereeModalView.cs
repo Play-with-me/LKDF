@@ -15,8 +15,7 @@ namespace CuuChau.Modals
     /// 2) Lùi 1 Bước ("UNDO_ONE_STEP")
     /// 3) Bỏ Qua Pha Hiện Tại ("SKIP_PHASE")
     /// 4) Hủy Ván Đấu ("ABORT_MATCH") — bắt buộc bấm 2 nhịp để chống ấn nhầm.
-    /// Hiển thị rõ quyền Chủ Phòng / chuyển quyền 30s (`ActingHostUserId`, `HostDisconnectedAt`),
-    /// khóa nút khi không đủ quyền kèm lý do minh bạch.
+    /// Tinh chỉnh thẩm mỹ gỗ mun &amp; viền đồng mờ (#8E6C37 @ 0.55f), cỡ chữ đồng nhất &gt;= 16f.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RefereeModalView : MonoBehaviour
@@ -118,8 +117,8 @@ namespace CuuChau.Modals
                 IsTimerPaused = false,
                 Seats = new List<RoomSeatDto>
                 {
-                    new() { SeatIndex = 0, UserId = "u_host", DisplayName = "Lâm Thanh Vũ", ConnectionStatus = "ONLINE" },
-                    new() { SeatIndex = 1, UserId = "u_guest1", DisplayName = "Triệu Thiên Hành", ConnectionStatus = "ONLINE" },
+                    new() { SeatIndex = 0, UserId = "u_host", DisplayName = "Lưu Huyền", ConnectionStatus = "ONLINE" },
+                    new() { SeatIndex = 1, UserId = "u_guest1", DisplayName = "Quan Vân", ConnectionStatus = "ONLINE" },
                 },
             };
 
@@ -152,7 +151,7 @@ namespace CuuChau.Modals
             ModalUiKit.CreateModalShell(
                 _rootRect,
                 "RefereePanel",
-                new Vector2(660f, 590f),
+                new Vector2(700f, 616f),
                 _catalog,
                 out RectTransform inner);
 
@@ -166,10 +165,10 @@ namespace CuuChau.Modals
                 FontStyles.Bold,
                 TextAlignmentOptions.MidlineLeft);
             titleTmp.rectTransform.anchorMin = new Vector2(0f, 1f);
-            titleTmp.rectTransform.anchorMax = new Vector2(0.75f, 1f);
+            titleTmp.rectTransform.anchorMax = new Vector2(0.74f, 1f);
             titleTmp.rectTransform.pivot = new Vector2(0f, 1f);
-            titleTmp.rectTransform.anchoredPosition = new Vector2(22f, -16f);
-            titleTmp.rectTransform.sizeDelta = new Vector2(0f, 40f);
+            titleTmp.rectTransform.anchoredPosition = new Vector2(24f, -16f);
+            titleTmp.rectTransform.sizeDelta = new Vector2(0f, 42f);
             titleTmp.text = "BẢNG TRỌNG TÀI BÀN ĐẤU";
 
             Button closeBtn = ModalUiKit.CreateSecondaryButton(
@@ -177,70 +176,79 @@ namespace CuuChau.Modals
                 inner,
                 _sansFont != null ? _sansFont : _serifFont,
                 "Đóng Bảng",
-                15f,
+                16f,
                 ModalUiKit.SecondaryBtnColor,
                 () => OnCloseRequested?.Invoke(),
                 out _,
-                out _);
+                out _,
+                _catalog,
+                "buttonSecondaryEbony9Slice");
             var closeRt = closeBtn.GetComponent<RectTransform>();
             closeRt.anchorMin = new Vector2(1f, 1f);
             closeRt.anchorMax = new Vector2(1f, 1f);
             closeRt.pivot = new Vector2(1f, 1f);
-            closeRt.anchoredPosition = new Vector2(-18f, -16f);
-            closeRt.sizeDelta = new Vector2(130f, 40f);
+            closeRt.anchoredPosition = new Vector2(-20f, -16f);
+            closeRt.sizeDelta = new Vector2(138f, 42f);
 
-            // Authority & 30s Failover Status Card
-            var statusCardGo = new GameObject("AuthorityCard", typeof(RectTransform), typeof(Image));
-            statusCardGo.transform.SetParent(inner, false);
-            var statusRt = statusCardGo.GetComponent<RectTransform>();
-            statusRt.anchorMin = new Vector2(0f, 1f);
-            statusRt.anchorMax = new Vector2(1f, 1f);
-            statusRt.pivot = new Vector2(0.5f, 1f);
-            statusRt.anchoredPosition = new Vector2(0f, -68f);
-            statusRt.sizeDelta = new Vector2(-40f, 126f);
-            statusCardGo.GetComponent<Image>().color = ModalUiKit.ObsidianInsetColor;
+            // Authority & 30s Failover Status Card (refined 1px muted bronze border)
+            GameObject statusBox = ModalUiKit.CreateBorderedBox(
+                "AuthorityCard",
+                inner,
+                ModalUiKit.ObsidianInsetColor,
+                ModalUiKit.BronzeMutedColor,
+                1f,
+                out RectTransform statusRt);
+            var statusOuterRt = statusBox.GetComponent<RectTransform>();
+            statusOuterRt.anchorMin = new Vector2(0f, 1f);
+            statusOuterRt.anchorMax = new Vector2(1f, 1f);
+            statusOuterRt.pivot = new Vector2(0.5f, 1f);
+            statusOuterRt.anchoredPosition = new Vector2(0f, -70f);
+            statusOuterRt.sizeDelta = new Vector2(-44f, 134f);
 
             _authorityStatusText = ModalUiKit.CreateTmp(
                 "AuthorityStatus",
                 statusRt,
                 _sansFont != null ? _sansFont : _serifFont,
-                16f,
+                17f,
                 ModalUiKit.GoldIvoryColor,
                 FontStyles.Bold,
                 TextAlignmentOptions.TopLeft,
                 wrap: true);
-            _authorityStatusText.rectTransform.anchorMin = new Vector2(0f, 0.58f);
+            _authorityStatusText.rectTransform.anchorMin = new Vector2(0f, 0.62f);
             _authorityStatusText.rectTransform.anchorMax = new Vector2(1f, 1f);
-            _authorityStatusText.rectTransform.offsetMin = new Vector2(14f, 2f);
-            _authorityStatusText.rectTransform.offsetMax = new Vector2(-14f, -8f);
+            _authorityStatusText.rectTransform.offsetMin = new Vector2(16f, 2f);
+            _authorityStatusText.rectTransform.offsetMax = new Vector2(-16f, -8f);
 
             _failoverStatusText = ModalUiKit.CreateTmp(
                 "FailoverStatus",
                 statusRt,
                 _sansFont != null ? _sansFont : _serifFont,
-                15f,
+                16f,
                 ModalUiKit.MutedSandColor,
                 FontStyles.Normal,
-                TextAlignmentOptions.TopLeft,
+                TextAlignmentOptions.MidlineLeft,
                 wrap: true);
-            _failoverStatusText.rectTransform.anchorMin = new Vector2(0f, 0.28f);
-            _failoverStatusText.rectTransform.anchorMax = new Vector2(1f, 0.58f);
-            _failoverStatusText.rectTransform.offsetMin = new Vector2(14f, 0f);
-            _failoverStatusText.rectTransform.offsetMax = new Vector2(-14f, 0f);
+            _failoverStatusText.rectTransform.anchorMin = new Vector2(0f, 0.32f);
+            _failoverStatusText.rectTransform.anchorMax = new Vector2(1f, 0.62f);
+            _failoverStatusText.rectTransform.offsetMin = new Vector2(16f, 0f);
+            _failoverStatusText.rectTransform.offsetMax = new Vector2(-16f, 0f);
 
             _lockReasonText = ModalUiKit.CreateTmp(
                 "LockReason",
                 statusRt,
                 _sansFont != null ? _sansFont : _serifFont,
-                15f,
+                16f,
                 ModalUiKit.AmberAccentColor,
                 FontStyles.Bold,
                 TextAlignmentOptions.BottomLeft,
                 wrap: true);
+            _lockReasonText.enableAutoSizing = true;
+            _lockReasonText.fontSizeMin = 14.5f;
+            _lockReasonText.fontSizeMax = 16f;
             _lockReasonText.rectTransform.anchorMin = new Vector2(0f, 0f);
-            _lockReasonText.rectTransform.anchorMax = new Vector2(1f, 0.30f);
-            _lockReasonText.rectTransform.offsetMin = new Vector2(14f, 6f);
-            _lockReasonText.rectTransform.offsetMax = new Vector2(-14f, 0f);
+            _lockReasonText.rectTransform.anchorMax = new Vector2(1f, 0.34f);
+            _lockReasonText.rectTransform.offsetMin = new Vector2(16f, 8f);
+            _lockReasonText.rectTransform.offsetMax = new Vector2(-16f, 0f);
 
             // Exactly 4 Referee Action Buttons stacked cleanly
             var listGo = new GameObject("RefereeActionStack", typeof(RectTransform), typeof(VerticalLayoutGroup));
@@ -249,7 +257,7 @@ namespace CuuChau.Modals
             listRt.anchorMin = new Vector2(0f, 0f);
             listRt.anchorMax = new Vector2(1f, 1f);
             listRt.offsetMin = new Vector2(24f, 22f);
-            listRt.offsetMax = new Vector2(-24f, -210f);
+            listRt.offsetMax = new Vector2(-24f, -220f);
 
             var stack = listGo.GetComponent<VerticalLayoutGroup>();
             stack.spacing = 14f;
@@ -276,12 +284,14 @@ namespace CuuChau.Modals
                 "Btn_UndoOneStep",
                 listRt,
                 _sansFont != null ? _sansFont : _serifFont,
-                "Lùi 1 Bước (Hoàn Tác)",
+                "Hoàn Tác 1 Bước Vừa Đánh",
                 17f,
                 ModalUiKit.SecondaryBtnColor,
                 () => EmitRefereeAction("UNDO_ONE_STEP"),
                 out _,
-                out _undoLabel);
+                out _undoLabel,
+                _catalog,
+                "buttonSecondaryEbony9Slice");
             _undoBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 64f);
             _undoGroup = _undoBtn.gameObject.AddComponent<CanvasGroup>();
 
@@ -290,12 +300,14 @@ namespace CuuChau.Modals
                 "Btn_SkipPhase",
                 listRt,
                 _sansFont != null ? _sansFont : _serifFont,
-                "Bỏ Qua Pha Hiện Tại",
+                "Bỏ Qua Pha Đang Chờ",
                 17f,
                 ModalUiKit.SecondaryBtnColor,
                 () => EmitRefereeAction("SKIP_PHASE"),
                 out _,
-                out _skipPhaseLabel);
+                out _skipPhaseLabel,
+                _catalog,
+                "buttonSecondaryEbony9Slice");
             _skipPhaseBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 64f);
             _skipPhaseGroup = _skipPhaseBtn.gameObject.AddComponent<CanvasGroup>();
 
@@ -304,12 +316,14 @@ namespace CuuChau.Modals
                 "Btn_AbortMatch",
                 listRt,
                 _sansFont != null ? _sansFont : _serifFont,
-                "Hủy Ván Đấu",
+                "Kết Thúc Ván & Về Phòng Chờ",
                 17f,
                 ModalUiKit.DangerBtnColor,
                 HandleAbortMatchClicked,
                 out _abortMatchBg,
-                out _abortMatchLabel);
+                out _abortMatchLabel,
+                _catalog,
+                "buttonDanger9Slice");
             _abortMatchBtn.GetComponent<RectTransform>().sizeDelta = new Vector2(0f, 64f);
             _abortMatchGroup = _abortMatchBtn.gameObject.AddComponent<CanvasGroup>();
         }
@@ -345,22 +359,22 @@ namespace CuuChau.Modals
             if (!isActingHost)
             {
                 _lockReasonText.color = ModalUiKit.CrimsonAccentColor;
-                _lockReasonText.text = "Chế độ Chỉ Xem · Chỉ Chủ phòng (hoặc Trọng Tài tạm thời sau 30s mất mạng) mới được bấm.";
+                _lockReasonText.text = "• Chế độ Chỉ Xem: Chỉ Chủ phòng (hoặc Trọng Tài tạm thời sau 30s mất mạng) mới được bấm.";
             }
             else if (!isInGame && _boundRoom.Status != "FINISHED")
             {
                 _lockReasonText.color = ModalUiKit.AmberAccentColor;
-                _lockReasonText.text = "Phòng đang ở Sảnh Chờ · Lệnh Trọng Tài mở khi ván đấu bắt đầu.";
+                _lockReasonText.text = "• Phòng đang ở Sảnh Chờ: Lệnh Trọng Tài sẽ mở khi ván đấu bắt đầu.";
             }
             else if (_isTimerPaused)
             {
                 _lockReasonText.color = ModalUiKit.AmberAccentColor;
-                _lockReasonText.text = "Đồng hồ đang TẠM DỪNG · Nhấn Tiếp Tục Đồng Hồ để mở lại đếm ngược.";
+                _lockReasonText.text = "• Đồng hồ đang TẠM DỪNG: Nhấn Tiếp Tục Đồng Hồ để mở lại đếm ngược.";
             }
             else
             {
                 _lockReasonText.color = ModalUiKit.EmeraldAccentColor;
-                _lockReasonText.text = "Bạn đang giữ quyền Trọng Tài · Mọi thao tác được ghi vào Nhật Ký.";
+                _lockReasonText.text = "• Bạn đang giữ quyền Trọng Tài: Mọi thao tác được ghi minh bạch vào Nhật Ký.";
             }
 
             if (_pauseResumeLabel != null)
@@ -450,10 +464,10 @@ namespace CuuChau.Modals
             if (_abortMatchLabel != null)
             {
                 _abortMatchLabel.text = _abortConfirmArmed
-                    ? "Xác nhận Hủy Ván (nhấn lần 2)"
-                    : "Hủy Ván Đấu";
+                    ? "Xác nhận Kết Thúc Ván (nhấn lần 2)"
+                    : "Kết Thúc Ván & Về Phòng Chờ";
             }
-            if (_abortMatchBg != null)
+            if (_abortMatchBg != null && _abortMatchBg.sprite == null)
             {
                 _abortMatchBg.color = _abortConfirmArmed
                     ? ModalUiKit.CinnabarFillColor

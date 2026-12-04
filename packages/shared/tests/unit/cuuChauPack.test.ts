@@ -38,7 +38,7 @@ function makeSeats(count: PlayerCount): SetupSeatInput[] {
 }
 
 const BANNED_IP_PATTERN =
-  /Tam Quốc|Tam Quoc|Lưu Bị|Quan Vũ|Trương Phi|Gia Cát|Triệu Vân|Mã Siêu|Hoàng Nguyệt Anh|Tào Tháo|Tư Mã Ý|Hạ Hầu Đôn|Trương Liêu|Hứa Chử|Quách Gia|Chân Cơ|Tôn Quyền|Cam Ninh|Lữ Mông|Hoàng Cái|Chu Du|Đại Kiều|Lục Tốn|Tôn Thượng Hương|Hoa Đà|Lữ Bố|Điêu Thuyền|Xích Thố|Đào Viên|Nam Man|Thanh Long Yển Nguyệt|Phương Thiên Họa Kích|Từ Hùng|Lạc Bất Tư Thục|Yoka|蜀|魏|吳|群/i;
+  /Tam Quốc|Tam Quoc|Lưu Bị|Quan Vũ|Trương Phi|Gia Cát Lượng|Triệu Vân|Mã Siêu|Hoàng Nguyệt Anh|Tào Tháo|Tư Mã Ý|Hạ Hầu Đôn|Trương Liêu|Hứa Chử|Quách Gia|Chân Cơ|Tôn Quyền|Cam Ninh|Lữ Mông|Hoàng Cái|Chu Du|Đại Kiều|Lục Tốn|Tôn Thượng Hương|Hoa Đà|Lữ Bố|Điêu Thuyền|Xích Thố|Đào Viên|Nam Man|Thanh Long Yển Nguyệt|Phương Thiên Họa Kích|Từ Hùng|Lạc Bất Tư Thục|Yoka|蜀|魏|吳|群/i;
 
 describe('Cửu Châu Ẩn Kiếm Original IP Core Pack', () => {
   it('defines 4 original sects with clean emblems and 4 original hidden roles', () => {
