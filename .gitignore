@@ -17,6 +17,7 @@ out/
 *.key
 
 # Logs & test artifacts
+Logs/
 *.log
 coverage/
 TestResults/
@@ -86,3 +87,14 @@ art-studio/u5-production/cards/
 art-studio/u5-production/faction_bgs/
 art-studio/u5-production/heroes/
 art-studio/u5-production/*.png
+art-studio/u8-craft/cards/
+art-studio/u8-craft/heroes/
+art-studio/u8-craft/renders/
+art-studio/u8-craft/_raw/
+art-studio/u8-craft/_splits/
+art-studio/u8-craft/*.png
+art-studio/u8-craft/wave2_art/cards/
+art-studio/u8-craft/wave2_art/heroes/
+art-studio/u8-craft/wave2_art/_raw/
+art-studio/u8-craft/wave2_art/_splits/
+art-studio/u8-craft/wave2_art/*.png
